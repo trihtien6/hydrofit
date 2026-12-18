@@ -6,3 +6,6 @@ manifest.webmanifest
 _headers
 icons
 og-image.jpg
+404.html
+robots.txt
+sitemap.xml

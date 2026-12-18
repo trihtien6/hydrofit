@@ -356,6 +356,32 @@ test("build: gom đủ tệp web, có trang quyền riêng tư và _headers", as
   assert.match(HTML, /href="privacy\.html"/);
 });
 
+test("build GitHub Pages: có 404, robots, sitemap và không có _headers", async () => {
+  const { execFileSync } = require("node:child_process");
+  const root = path.join(__dirname, "..");
+  try {
+    execFileSync(process.execPath, [path.join(root, "scripts", "build.js"), "--github-pages"], { cwd: root });
+    for (const f of ["index.html", "privacy.html", "404.html", "robots.txt", "sitemap.xml"]) {
+      assert.ok(fs.existsSync(path.join(root, "site", f)), f);
+    }
+    assert.ok(!fs.existsSync(path.join(root, "site", "_headers")), "_headers không được đưa lên GitHub Pages");
+  } finally {
+    execFileSync(process.execPath, [path.join(root, "scripts", "build.js")], { cwd: root });
+  }
+});
+
+test("bảo mật: các trang web có CSP dạng thẻ meta, đặt trước mọi script", async () => {
+  const root = path.join(__dirname, "..");
+  for (const f of ["index.html", "privacy.html", "404.html"]) {
+    const s = fs.readFileSync(path.join(root, f), "utf8");
+    const i = s.indexOf('http-equiv="Content-Security-Policy"');
+    assert.ok(i > 0, f + " thiếu CSP");
+    const sc = s.indexOf("<script");
+    assert.ok(sc === -1 || i < sc, f + ": CSP phải đứng trước script");
+    assert.match(s.slice(i, s.indexOf(">", i)), /object-src 'none'/);
+  }
+});
+
 test("an toàn: dữ liệu cũ trong localStorage không bị bản IndexedDB trống ghi đè", async () => {
   const idb = new IDBFactory();
   const a = boot({}, { idb });          // lần mở đầu: lưu hồ sơ trống vào IndexedDB

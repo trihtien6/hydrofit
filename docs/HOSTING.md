@@ -13,7 +13,7 @@ npm test && npm run build      # tạo thư mục site/ theo danh sách trong si
 | Giá | Miễn phí | Miễn phí | Miễn phí (có giới hạn) |
 | Được kinh doanh (quảng cáo, gói trả phí) | **Không**, điều khoản GitHub không cho dùng cho trang thương mại | Được | Được |
 | Băng thông | Giới hạn mềm 100 GB/tháng | Không giới hạn (gói miễn phí) | Có hạn mức theo gói |
-| Đọc tệp `_headers` (cache, bảo mật) | Không | Có | Có |
+| Đọc tệp `_headers` (cache, bảo mật) | Không — CSP đặt bằng thẻ `<meta>` trong các trang; workflow build với `--github-pages` nên không đưa `_headers` lên | Có | Có |
 | Cấu hình sẵn trong dự án | `.github/workflows/deploy.yml` | Không cần tệp, chỉ cần nhập 2 ô | `netlify.toml` |
 
 **Quyết định (18/12/2026):** HydroFit là app quảng bá tên tuổi, phi thương mại → dùng **GitHub Pages** tại `https://trihtien6.github.io/hydrofit/`. Địa chỉ `github.io` đi cùng tài khoản GitHub cũng là một phần thương hiệu cá nhân. Cloudflare Pages / Netlify chỉ cần khi sau này có yếu tố thương mại hoặc vượt giới hạn băng thông.

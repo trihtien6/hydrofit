@@ -41,3 +41,8 @@ Web app theo dõi nước uống, calo nạp vào, calo đốt cháy. Giao diệ
 
 ## Kiểm tra giao diện
 Khi sửa CSS/bố cục: chạy `npm run dev`, mở ở khung 390×844 (điện thoại) và 1280×800, kiểm tra cả 5 tab.
+
+## Sau mỗi lần làm việc: tự kiểm tra và gợi ý cải tiến
+Người dùng muốn mọi lần làm xong một việc (sửa code, đăng web, viết tài liệu…) đều kết thúc bằng hai phần ngắn trong câu trả lời:
+1. **Tự kiểm tra** — nói rõ đã kiểm gì và kết quả thật: `npm test` (số đạt/tổng), giao diện đã xem ở khung nào, chế độ sáng/tối/chữ lớn, link web còn chạy không. Chưa kiểm được gì thì nói thẳng.
+2. **Gợi ý cải tiến** — 2–4 đề xuất cụ thể cho app (tính năng, trải nghiệm, hiệu năng, tiếp cận, bảo mật, SEO/PWA), xếp theo mức đáng làm, mỗi ý một dòng kèm lý do. Đề xuất phải nằm trong PRD/ROADMAP hoặc ghi rõ là ngoài phạm vi; không vi phạm `docs/HEALTH.md`. Chỉ gợi ý — không tự làm khi chưa được đồng ý.

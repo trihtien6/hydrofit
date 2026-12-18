@@ -1,0 +1,6 @@
+# Lưu ý: trên GitHub Pages (trihtien6.github.io/hydrofit/) máy tìm kiếm chỉ đọc robots.txt ở gốc tên miền,
+# nên tệp này chỉ có tác dụng khi app đặt ở gốc một tên miền (Cloudflare Pages / Netlify / tên miền riêng).
+User-agent: *
+Allow: /
+
+Sitemap: https://trihtien6.github.io/hydrofit/sitemap.xml
