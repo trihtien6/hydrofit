@@ -370,6 +370,47 @@ test("liquid glass mọi thao tác: dòng mới rơi vào, xoá có bóng trư�
   assert.strictEqual(w.document.querySelectorAll("body > .row.ghost").length, 0, "giảm chuyển động: không có bóng");
 });
 
+test("cài đặt: tắt hiệu ứng chuyển động thì không còn hiệu ứng, dữ liệu cũ mặc định là bật", async () => {
+  const { w, $, state, ready } = boot();
+  await ready();
+  assert.strictEqual(state().ui.motion, "auto");
+  assert.strictEqual($("ui-motion").checked, true);
+  $("ui-motion").checked = false;
+  $("ui-motion").dispatchEvent(new w.Event("change"));
+  assert.strictEqual(state().ui.motion, "off");
+  assert.strictEqual(w.document.documentElement.getAttribute("data-motion"), "off");
+  w.addWater(200);
+  assert.ok(!w.document.querySelector(".glasswater").classList.contains("slosh"), "đã tắt: cốc không sánh");
+  const css = [...w.document.querySelectorAll("style")].map((x) => x.textContent).join("");
+  assert.match(css, /html\[data-motion="off"\] \*/);
+});
+
+test("đạt mục tiêu nước: chúc mừng một lần, không lặp lại khi uống thêm", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  const goal = w.waterGoal(0);
+  w.addWater(Math.min(3000, goal - 100));
+  assert.ok(!w.document.querySelector(".burst"));
+  w.addWater(250);
+  assert.match($("toast-msg").textContent, /Đạt mục tiêu nước/);
+  assert.ok(w.document.querySelector(".glasswater").classList.contains("cheer"));
+  assert.strictEqual(w.document.querySelectorAll(".burst i").length, 12);
+  w.addWater(250);
+  assert.doesNotMatch($("toast-msg").textContent, /Đạt mục tiêu/);
+});
+
+test("thông báo có thể đổi nhãn nút (dùng cho \"Tải lại\" khi có bản mới)", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  let hit = false;
+  w.toast("HydroFit có bản mới", () => { hit = true; }, "Tải lại");
+  assert.strictEqual($("toast-undo").textContent, "Tải lại");
+  $("toast-undo").click();
+  assert.ok(hit);
+  w.toast("Đã xoá", () => {});
+  assert.strictEqual($("toast-undo").textContent, "Hoàn tác");
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();

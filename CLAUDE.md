@@ -49,4 +49,7 @@ Khi sửa CSS/bố cục: chạy `npm run dev`, mở ở khung 390×844 (điện
 ## Sau mỗi lần làm việc: tự kiểm tra và gợi ý cải tiến
 Người dùng muốn mọi lần làm xong một việc (sửa code, đăng web, viết tài liệu…) đều kết thúc bằng hai phần ngắn trong câu trả lời:
 1. **Tự kiểm tra** — nói rõ đã kiểm gì và kết quả thật: `npm test` (số đạt/tổng), giao diện đã xem ở khung nào, chế độ sáng/tối/chữ lớn, link web còn chạy không. Chưa kiểm được gì thì nói thẳng.
-2. **Gợi ý cải tiến** — 2–4 đề xuất cụ thể cho app (tính năng, trải nghiệm, hiệu năng, tiếp cận, bảo mật, SEO/PWA), xếp theo mức đáng làm, mỗi ý một dòng kèm lý do. Đề xuất phải nằm trong PRD/ROADMAP hoặc ghi rõ là ngoài phạm vi; không vi phạm `docs/HEALTH.md`. Chỉ gợi ý — không tự làm khi chưa được đồng ý.
+2. **Gợi ý cải tiến** — 2–4 đề xuất cụ thể cho app (tính năng, trải nghiệm, hiệu năng, tiếp cận, bảo mật, SEO/PWA), xếp theo mức đáng làm, mỗi ý một dòng kèm lý do. Đề xuất phải nằm trong PRD/ROADMAP hoặc ghi rõ là ngoài phạm vi; không vi phạm `docs/HEALTH.md`.
+3. **Tự làm và tự commit + push** (người dùng đồng ý từ 19/12/2026) — gợi ý nhỏ, an toàn, trong phạm vi (giao diện, hiệu ứng, tiếp cận, hiệu năng, sửa lỗi): tự làm luôn, chạy `npm test` + xem giao diện, tăng phiên bản (`CONFIG.version`, `VERSION` trong sw.js, package.json), rồi tự commit và push lên `main`, xem GitHub Actions xanh và web đã lên bản mới. Báo lại đã làm gì.
+   - **Vẫn phải hỏi trước:** đổi cấu trúc dữ liệu người dùng có rủi ro mất dữ liệu, thêm sự kiện thống kê mới, đổi chính sách quyền riêng tư, tính năng ngoài PRD/ROADMAP lớn, thứ cần build lại APK hay tạo Release, xoá tính năng hiện có.
+   - Test đỏ hoặc CI lỗi thì không push / sửa ngay, không bỏ qua test.

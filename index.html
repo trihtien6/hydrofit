@@ -314,6 +314,16 @@ html[data-theme="light"] .seg button .drop,html[data-theme="light"] .opt .drop{
 .glasswater.slosh .waves{animation:slosh .9s cubic-bezier(.34,1.45,.64,1)}
 .glasswater.slosh{animation:cupJelly .6s cubic-bezier(.34,1.56,.64,1)}
 @keyframes slosh{0%{transform:scaleY(1)}25%{transform:scaleY(2.3) skewX(-6deg)}55%{transform:scaleY(.7) skewX(4deg)}80%{transform:scaleY(1.2)}100%{transform:none}}
+.glasswater.cheer{animation:cupCheer 1.1s cubic-bezier(.34,1.56,.64,1)}
+.glasswater.cheer .waves{animation:slosh 1.1s cubic-bezier(.34,1.45,.64,1) 2}
+@keyframes cupCheer{0%{transform:none}20%{transform:scale(1.08,.94)}40%{transform:scale(.96,1.06) rotate(-2deg)}60%{transform:scale(1.03,.98) rotate(1.5deg)}100%{transform:none}}
+.waterbox{position:relative}
+.burst{position:absolute;left:50%;width:0;height:0;pointer-events:none;z-index:3}
+.burst i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  background:radial-gradient(circle at 35% 35%, #e0f7ff, #38bdf8 60%, #0284c7);box-shadow:0 2px 8px rgba(56,189,248,.45);
+  animation:dropFly 1.1s cubic-bezier(.2,.8,.3,1) both}
+@keyframes dropFly{0%{transform:translate(0,0) scale(.3) rotate(-45deg);opacity:0}15%{opacity:1}
+  70%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(-45deg);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(.6) rotate(-45deg);opacity:0}}
 @keyframes cupJelly{0%{transform:scale(1)}30%{transform:scale(1.03,.97)}60%{transform:scale(.99,1.02)}100%{transform:none}}
 /* công tắc: núm là giọt kính, nhấn thì giãn ra, thả thì nảy sang bên kia */
 html .sw i{transition:background .35s, box-shadow .35s}
@@ -361,8 +371,11 @@ html .sw input:checked+i{background:linear-gradient(135deg,#38bdf8,#0284c7);box-
 .onb .dots i.on{transform:scaleY(1.5)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
-  .drop,.bubble{display:none}
+  .drop,.bubble,.burst{display:none}
 }
+/* người dùng tắt hiệu ứng trong Cài đặt */
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
+html[data-motion="off"] .drop,html[data-motion="off"] .bubble,html[data-motion="off"] .burst{display:none}
 /* ---- toast ---- */
 .toast{
   /* Thanh thông báo: nền đặc (không trong suốt) để không lẫn với nội dung phía sau, chữ to và trắng */
@@ -759,6 +772,8 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         <button type="button" data-text="normal">Vừa</button>
         <button type="button" data-text="large" style="font-size:16px">Lớn</button>
       </div>
+      <div class="swrow" style="margin-top:14px"><span>Hiệu ứng chuyển động</span><label class="sw"><input type="checkbox" id="ui-motion" aria-label="Hiệu ứng chuyển động"><i></i></label></div>
+      <div class="hint" style="text-align:left;margin-top:4px">Tắt nếu máy bị giật hoặc bạn thấy chóng mặt. Máy đã bật “Giảm chuyển động” thì hiệu ứng luôn tắt.</div>
     </div>
 
     <div class="glass" style="padding:18px;margin-bottom:16px">
@@ -940,7 +955,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.6.2"
+  version: "3.6.3"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1082,7 +1097,7 @@ function fmtNum(n){ return Math.round(n).toLocaleString("vi-VN"); }
 
 /* ---------- storage (with validation + migration v1 -> v2) ---------- */
 function normalize(o){
-  const s = {v:6, onboarded:false, weights:[], goal:null, ui:{theme:"light", text:"normal"}, profile:Object.assign({}, DEFAULT_PROFILE), water:[], exercise:[], food:[],
+  const s = {v:6, onboarded:false, weights:[], goal:null, ui:{theme:"light", text:"normal", motion:"auto"}, profile:Object.assign({}, DEFAULT_PROFILE), water:[], exercise:[], food:[],
     customFoods:[], reminder:Object.assign({}, DEFAULT_REMINDER)};
   if(!o || typeof o !== "object") return s;
   const p = o.profile || {};
@@ -1136,7 +1151,7 @@ function normalize(o){
   } : null;
   // Giao diện
   const ui = o.ui || {};
-  s.ui = { theme: ["light","dark","auto"].indexOf(ui.theme) >= 0 ? ui.theme : "light", text: ui.text === "large" ? "large" : "normal" };
+  s.ui = { theme: ["light","dark","auto"].indexOf(ui.theme) >= 0 ? ui.theme : "light", text: ui.text === "large" ? "large" : "normal", motion: ui.motion === "off" ? "off" : "auto" };
   // Thông tin phụ: thời điểm lưu, sao lưu, thống kê
   s.savedAt = isFinite(o.savedAt) ? +o.savedAt : 0;
   s.lastBackup = isFinite(o.lastBackup) ? +o.lastBackup : 0;
@@ -1468,8 +1483,9 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && modalDone) 
 
 /* ---------- toast ---------- */
 let toastTimer = null, undoFn = null;
-function toast(msg, undo){
+function toast(msg, undo, label){
   $("toast-msg").textContent = msg;
+  $("toast-undo").textContent = label || "Hoàn tác";
   $("toast-undo").hidden = !undo;
   undoFn = undo || null;
   $("toast").classList.add("show");
@@ -1570,7 +1586,10 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 }));
 
 /* ---------- liquid glass motion ---------- */
-function reduceMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function reduceMotion(){
+  if(typeof S !== "undefined" && S && S.ui && S.ui.motion === "off") return true;
+  return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
 function placeTabPill(animate){
   const bar = document.querySelector(".tabbar"), pill = bar && bar.querySelector(".tab-pill"), on = bar && bar.querySelector(".tab.on");
   if(!pill || !on || !on.offsetWidth) return;
@@ -1673,10 +1692,32 @@ function addWater(ml){
   ml = Math.round(num(ml, 0, 3000, 0));
   if(ml < 10){ toast("Nhập từ 10 đến 3000 ml"); return; }
   const item = {id:uid(), ml:ml, ts:Date.now()};
+  const goal = waterGoal(0), before = waterTotal();
   S.water.push(item);
   track("ghi-nuoc");
-  commit("Đã thêm " + ml + " ml", () => removeById("water", item.id));
-  sloshCup();
+  const reached = goal > 0 && before < goal && before + ml >= goal;
+  commit(reached ? "Đạt mục tiêu nước hôm nay! 🎉 Đã thêm " + ml + " ml" : "Đã thêm " + ml + " ml", () => removeById("water", item.id));
+  if(reached) celebrateWater(); else sloshCup();
+}
+/* Đạt mục tiêu nước: cốc dâng sóng mạnh, giọt nước bắn ra, rung nhẹ */
+function celebrateWater(){
+  try{ if(navigator.vibrate) navigator.vibrate([30, 60, 30]); }catch(e){}
+  const c = document.querySelector(".glasswater");
+  if(!c || reduceMotion()) return;
+  c.classList.remove("slosh", "cheer"); void c.offsetWidth; c.classList.add("cheer");
+  const box = c.parentNode;
+  const b = document.createElement("div");
+  b.className = "burst"; b.setAttribute("aria-hidden", "true");
+  for(let i = 0; i < 12; i++){
+    const d = document.createElement("i"), a = i / 12 * Math.PI * 2, r = 80 + (i % 3) * 22;
+    d.style.setProperty("--dx", Math.round(Math.cos(a) * r) + "px");
+    d.style.setProperty("--dy", Math.round(Math.sin(a) * r - 20) + "px");
+    d.style.animationDelay = (i % 4) * 0.03 + "s";
+    b.appendChild(d);
+  }
+  b.style.top = (c.offsetTop + c.offsetHeight / 2) + "px";
+  box.appendChild(b);
+  setTimeout(() => { b.remove(); c.classList.remove("cheer"); }, 1400);
 }
 document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () => addWater(b.dataset.ml)));
 $("w-custom").addEventListener("submit", e => {
@@ -2233,6 +2274,8 @@ function applyUI(){
   const dark = u.theme === "dark" || (u.theme === "auto" && !!darkMQ && darkMQ.matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   document.documentElement.setAttribute("data-text", u.text === "large" ? "large" : "normal");
+  document.documentElement.setAttribute("data-motion", u.motion === "off" ? "off" : "on");
+  if($("ui-motion")) $("ui-motion").checked = u.motion !== "off";
   const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content", dark ? "#0a1628" : "#e7f3ff");
   document.querySelectorAll("#ui-theme button").forEach(b => { const on = b.dataset.theme === u.theme; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
   document.querySelectorAll("#ui-text button").forEach(b => { const on = b.dataset.text === u.text; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
@@ -2241,6 +2284,11 @@ function applyUI(){
 if(darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", applyUI);
 $("ui-theme").addEventListener("click", e => { const b = e.target.closest("button[data-theme]"); if(!b) return; S.ui.theme = b.dataset.theme; applyUI(); commit(); });
 $("ui-text").addEventListener("click", e => { const b = e.target.closest("button[data-text]"); if(!b) return; S.ui.text = b.dataset.text; applyUI(); commit(); });
+$("ui-motion").addEventListener("change", () => {
+  S.ui.motion = $("ui-motion").checked ? "auto" : "off";
+  applyUI();
+  commit(S.ui.motion === "off" ? "Đã tắt hiệu ứng chuyển động" : "Đã bật hiệu ứng chuyển động");
+});
 $("o-large").addEventListener("change", () => { S.ui.text = $("o-large").checked ? "large" : "normal"; applyUI(); });
 
 /* ---------- lộ trình cân nặng ----------
@@ -2717,7 +2765,17 @@ const ready = restore().then(changed => {
 setTimeout(checkReminder, 3000);
 // PWA: chỉ đăng ký service worker khi chạy qua https/localhost (không chạy khi mở file trực tiếp)
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
+      // App Android/PWA thường chỉ được đưa lên lại từ nền, không tải lại trang → tự hỏi bản mới mỗi lần mở lại
+      document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
+  // Bản mới đã cài xong: mời tải lại (không tự tải để khỏi mất chữ đang gõ)
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(hadController) toast("HydroFit có bản mới", () => location.reload(), "Tải lại");
+  });
 }
 </script>
 </body>

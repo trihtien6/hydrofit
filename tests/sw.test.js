@@ -32,10 +32,10 @@ function makeCaches() {
         if (!(o && o.ignoreSearch)) return m.get(key(req));
         for (const [k, v] of m) if (key(k, true) === key(req, true)) return v;
       },
-      addAll: async (list) => { for (const u of list) { const r = await env.fetch(new Request(abs(u))); if (!r.ok) throw new Error(u); m.set(key(u), r); } },
+      addAll: async (list) => { for (const u of list) { env.modes.push(typeof u === "string" ? "default" : u.cache); const r = await env.fetch(new Request(abs(u))); if (!r.ok) throw new Error(u); m.set(key(u), r); } },
     };
   };
-  const env = {};
+  const env = { modes: [] };
   return {
     env, stores,
     api: {
@@ -84,7 +84,7 @@ function boot(opts) {
     return res;
   };
   const cached = async (u) => { const r = await c.api.match(abs(u)); return r && r.text(); };
-  return { lifecycle, nav: (u) => request(u, "navigate"), get: (u) => request(u), net, cached, stores: c.stores };
+  return { lifecycle, nav: (u) => request(u, "navigate"), get: (u) => request(u), net, cached, stores: c.stores, modes: c.env.modes };
 }
 
 test("SW cài đặt: lưu đủ các tệp trong SHELL, xoá bộ nhớ của bản cũ", async () => {
@@ -97,6 +97,7 @@ test("SW cài đặt: lưu đủ các tệp trong SHELL, xoá bộ nhớ của b
   assert.match(await sw.cached("./index.html"), /HydroFit — app/);
   assert.match(await sw.cached("./privacy.html"), /quyền riêng tư/);
   assert.match(await sw.cached("./404.html"), /Không tìm thấy/);
+  assert.ok(sw.modes.length > 0 && sw.modes.every((m) => m === "reload"), "cài bản mới phải lấy tệp thẳng từ máy chủ, không lấy bản cũ trong bộ nhớ đệm HTTP");
 });
 
 test("SW: mở trang quyền riêng tư rồi mất mạng — mở app vẫn ra app, không ra trang khác", async () => {
