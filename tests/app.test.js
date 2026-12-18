@@ -346,6 +346,30 @@ test("thanh menu: giữ rồi kéo sang tab khác, thả tay là chuyển tab", 
   assert.match(css, /\.tabbar\{touch-action:none;user-select:none/);
 });
 
+test("liquid glass mọi thao tác: dòng mới rơi vào, xoá có bóng trượt ra, hộp thoại đóng có hiệu ứng", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  w.addWater(200);
+  const first = w.document.querySelector("#water-list .row");
+  assert.ok(first.classList.contains("new"), "dòng vừa thêm có hiệu ứng rơi vào");
+  w.addWater(300);
+  assert.strictEqual(w.document.querySelectorAll("#water-list .row.new").length, 1, "chỉ dòng mới nhất có hiệu ứng");
+  w.document.querySelector("#water-list .del").click();
+  assert.strictEqual(w.document.querySelectorAll("body > .row.ghost").length, 1, "dòng bị xoá để lại bóng trượt ra");
+  assert.strictEqual(w.document.querySelectorAll("#water-list .row").length, 1, "dữ liệu vẫn xoá ngay");
+  const p = w.ask("Thử?");
+  assert.ok($("modal").classList.contains("show"));
+  $("modal-yes").click();
+  assert.strictEqual(await p, true);
+  assert.ok(!$("modal").classList.contains("show") && $("modal").classList.contains("closing"));
+  const circle = w.document.querySelector("#r-water circle[data-to]");
+  assert.ok(circle, "vòng tiến độ có giá trị đích để chạy tới");
+  w.matchMedia = () => ({ matches: true });
+  w.document.querySelectorAll("body > .row.ghost").forEach((g) => g.remove());
+  w.document.querySelector("#water-list .del").click();
+  assert.strictEqual(w.document.querySelectorAll("body > .row.ghost").length, 0, "giảm chuyển động: không có bóng");
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();

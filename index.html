@@ -294,14 +294,15 @@ html[data-theme="light"] .tabbar.liquid .tab.on{background:transparent}
 .view.on>*:nth-child(n+6){animation-delay:.2s}
 @keyframes glassRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 /* bấm nút: giọt nước loang + nảy lại */
-.btn,.qbtn,.chip,.fcats button,.tab{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.btn,.qbtn,.chip,.fcats button,.tab,.seg button,.opt,.row .del{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .btn,.qbtn,.chip{transition:transform .45s cubic-bezier(.34,1.56,.64,1), background .2s}
 .btn:active,.qbtn:active,.chip:active{transition-duration:.08s}
 .drop{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);opacity:.9;
   background:radial-gradient(circle, rgba(255,255,255,.6) 0%, rgba(255,255,255,.25) 45%, rgba(255,255,255,0) 70%);
   animation:dropOut .65s cubic-bezier(.2,.8,.2,1) forwards}
 html[data-theme="light"] .btn.ghost .drop,html[data-theme="light"] .qbtn .drop,html[data-theme="light"] .chip .drop,
-html[data-theme="light"] .tab .drop,html[data-theme="light"] .fcats button:not(.sel) .drop{
+html[data-theme="light"] .tab .drop,html[data-theme="light"] .fcats button:not(.sel) .drop,
+html[data-theme="light"] .seg button .drop,html[data-theme="light"] .opt .drop{
   background:radial-gradient(circle, rgba(3,119,184,.28) 0%, rgba(3,119,184,.12) 45%, rgba(3,119,184,0) 70%)}
 @keyframes dropOut{to{transform:scale(1);opacity:0}}
 /* cốc nước: bọt khí + sóng sánh khi thêm nước */
@@ -314,6 +315,50 @@ html[data-theme="light"] .tab .drop,html[data-theme="light"] .fcats button:not(.
 .glasswater.slosh{animation:cupJelly .6s cubic-bezier(.34,1.56,.64,1)}
 @keyframes slosh{0%{transform:scaleY(1)}25%{transform:scaleY(2.3) skewX(-6deg)}55%{transform:scaleY(.7) skewX(4deg)}80%{transform:scaleY(1.2)}100%{transform:none}}
 @keyframes cupJelly{0%{transform:scale(1)}30%{transform:scale(1.03,.97)}60%{transform:scale(.99,1.02)}100%{transform:none}}
+/* công tắc: núm là giọt kính, nhấn thì giãn ra, thả thì nảy sang bên kia */
+html .sw i{transition:background .35s, box-shadow .35s}
+html .sw i::after{background:radial-gradient(circle at 35% 30%, #fff 0%, #f1f8ff 55%, #dcebf8 100%);
+  box-shadow:0 2px 6px rgba(2,8,23,.28), inset 0 -1px 2px rgba(3,105,161,.15), inset 0 1px 1px #fff;
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1), width .25s cubic-bezier(.34,1.56,.64,1)}
+html .sw input:active+i::after{width:31px}
+html .sw input:checked:active+i::after{transform:translateX(15px)}
+html .sw input:checked+i{background:linear-gradient(135deg,#38bdf8,#0284c7);box-shadow:inset 0 1px 2px rgba(255,255,255,.45), 0 4px 14px rgba(14,165,233,.35)}
+/* ô nhập: vầng sáng loang ra khi chạm vào */
+.field input,.field select,.field textarea,.custom input,.search input,.modal textarea{transition:border-color .2s, background .2s, box-shadow .4s cubic-bezier(.34,1.56,.64,1)}
+.field input:focus,.field select:focus,.field textarea:focus,.custom input:focus,.search input:focus,.modal textarea:focus{box-shadow:0 0 0 4px rgba(56,189,248,.18), inset 0 1px 2px rgba(255,255,255,.18)}
+/* chọn một mục: nảy lên như giọt nước */
+.seg button.sel,.opt.sel,.fcats button.sel,.chip.sel{animation:selPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes selPop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:none}}
+.seg button,.opt{transition:transform .45s cubic-bezier(.34,1.56,.64,1), background .25s, border-color .25s}
+.seg button:active,.opt:active,.fcats button:active{transform:scale(.95);transition-duration:.08s}
+.row .del{transition:transform .4s cubic-bezier(.34,1.56,.64,1), background .2s}
+.row .del:active{transform:scale(.85)}
+/* phần thu gọn mở ra */
+.fold[open]>.glass{animation:glassRise .35s cubic-bezier(.32,.72,0,1) both}
+/* danh sách: dòng mới rơi vào, dòng xoá trượt ra */
+.row.new{animation:rowIn .55s cubic-bezier(.34,1.45,.64,1) both}
+@keyframes rowIn{from{opacity:0;transform:translateY(-12px) scale(.92)}to{opacity:1;transform:none}}
+.row.ghost{pointer-events:none;z-index:35;animation:rowOut .4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rowOut{to{opacity:0;transform:translateX(48px) scale(.9)}}
+/* hộp thoại: kính phồng lên khi mở, co lại khi đóng */
+.modal.show{animation:veilIn .25s ease both}
+.modal.show .box{animation:glassPop .45s cubic-bezier(.34,1.45,.64,1) both}
+.modal.closing:not(.show){display:grid;pointer-events:none;animation:veilOut .2s ease forwards}
+.modal.closing:not(.show) .box{animation:glassOut .2s ease forwards}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+@keyframes veilOut{to{opacity:0}}
+@keyframes glassPop{from{opacity:0;transform:translateY(18px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes glassOut{to{opacity:0;transform:scale(.92)}}
+/* biểu đồ 7 ngày: cột nước dâng lên khi mở tab */
+.bar .col i{transform-origin:50% 100%}
+.view.on .bar .col i{animation:barRise .8s cubic-bezier(.34,1.3,.64,1) both}
+.view.on .bar:nth-child(2) .col i{animation-delay:.04s}.view.on .bar:nth-child(3) .col i{animation-delay:.08s}
+.view.on .bar:nth-child(4) .col i{animation-delay:.12s}.view.on .bar:nth-child(5) .col i{animation-delay:.16s}
+.view.on .bar:nth-child(6) .col i{animation-delay:.2s}.view.on .bar:nth-child(7) .col i{animation-delay:.24s}
+@keyframes barRise{from{transform:scaleY(0)}to{transform:none}}
+/* màn giới thiệu: vạch tiến độ chảy sang */
+.onb .dots i{transition:background .4s, transform .5s cubic-bezier(.34,1.56,.64,1)}
+.onb .dots i.on{transform:scaleY(1.5)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
   .drop,.bubble{display:none}
@@ -387,7 +432,7 @@ textarea.ta:focus{border-color:rgba(251,146,60,.6);background:rgba(251,146,60,.0
 .onb h2{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-bottom:8px}
 .onb .lead{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:22px}
 .onb .step{display:none}
-.onb .step.on{display:block;animation:fade .3s ease}
+.onb .step.on{display:block;animation:glassRise .4s cubic-bezier(.32,.72,0,1) both}
 .opts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:13px 15px;border-radius:14px;border:1px solid var(--gborder);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;text-align:left;font-size:15px;font-weight:700}
 .opt small{font-size:12.5px;font-weight:500;color:var(--muted)}
@@ -895,7 +940,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.6.1"
+  version: "3.6.2"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1227,14 +1272,18 @@ const foodTotal  = () => sum(today(S.food), "kcal");
 const burnTotal  = () => sum(today(S.exercise), "kcal");
 
 /* ---------- render ---------- */
-function ring(pct, color, size, stroke){
+const ringPrev = {};
+function ring(pct, color, size, stroke, key){
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const off = c * (1 - Math.min(Math.max(pct, 0), 1));
   const h = size / 2;
+  // vòng chạy từ giá trị cũ tới giá trị mới (lần đầu chạy từ 0)
+  const from = key && !reduceMotion() ? (ringPrev[key] != null ? ringPrev[key] : c) : off;
+  if(key) ringPrev[key] = off;
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">'
     + '<circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" style="stroke:var(--ring-track)" stroke-width="'+stroke+'"/>'
-    + '<circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+h+' '+h+')" style="transition:stroke-dashoffset .6s ease"/>'
+    + '<circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+from+'" data-to="'+off+'" transform="rotate(-90 '+h+' '+h+')" style="transition:stroke-dashoffset .9s cubic-bezier(.34,1.25,.64,1)"/>'
     + '</svg>';
 }
 
@@ -1246,12 +1295,13 @@ function renderHome(){
   const pIn = goalIn ? fd / goalIn : 0;
   const pOut = goalOut ? bd / goalOut : 0;
 
-  $("r-water").innerHTML = ring(pW, "#38bdf8", 88, 9);
-  $("r-in").innerHTML = ring(pIn, pIn > 1.1 ? "#f87171" : "#fb923c", 88, 9);
-  $("r-out").innerHTML = ring(pOut, "#a78bfa", 88, 9);
-  $("c-water").textContent = Math.round(pW*100) + "%";
-  $("c-in").textContent = Math.round(pIn*100) + "%";
-  $("c-out").textContent = Math.round(pOut*100) + "%";
+  $("r-water").innerHTML = ring(pW, "#38bdf8", 88, 9, "w");
+  $("r-in").innerHTML = ring(pIn, pIn > 1.1 ? "#f87171" : "#fb923c", 88, 9, "i");
+  $("r-out").innerHTML = ring(pOut, "#a78bfa", 88, 9, "o");
+  setTimeout(() => document.querySelectorAll(".ringcard circle[data-to]").forEach(c => { c.style.strokeDashoffset = c.dataset.to; }), 30);
+  countTo($("c-water"), Math.round(pW*100), "%");
+  countTo($("c-in"), Math.round(pIn*100), "%");
+  countTo($("c-out"), Math.round(pOut*100), "%");
   $("t-water").textContent = fmtNum(wd) + "/" + fmtNum(wg) + " ml";
   $("t-in").textContent = fmtNum(fd) + " kcal";
   $("t-out").textContent = fmtNum(bd) + "/" + fmtNum(goalOut) + " kcal";
@@ -1295,9 +1345,33 @@ function renderHistory(){
   $("hist-note").textContent = "Đạt mục tiêu " + hit + "/7 ngày";
 }
 
+/* Số chạy dần từ giá trị cũ tới giá trị mới */
+const countPrev = {};
+function countTo(el, to, suffix){
+  const from = countPrev[el.id];
+  countPrev[el.id] = to;
+  if(el._raf) cancelAnimationFrame(el._raf);
+  if(from == null || from === to || reduceMotion() || !window.requestAnimationFrame){ el.textContent = to + suffix; return; }
+  const t0 = performance.now(), dur = 700;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e) + suffix;
+    el._raf = k < 1 ? requestAnimationFrame(step) : 0;
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+/* Dòng mới thêm vào danh sách thì "rơi" vào như giọt nước */
+const listSeen = new WeakMap();
 function renderList(el, logs, emptyText, rowFn){
-  if(!logs.length){ el.innerHTML = '<div class="empty">'+emptyText+'</div>'; return; }
+  const seen = listSeen.get(el), ids = new Set();
+  if(!logs.length){ el.innerHTML = '<div class="empty">'+emptyText+'</div>'; listSeen.set(el, ids); return; }
   el.innerHTML = logs.slice().sort((a, b) => b.ts - a.ts).map(rowFn).join("");
+  el.querySelectorAll(".del[data-id]").forEach(b => {
+    ids.add(b.dataset.id);
+    if(seen && !seen.has(b.dataset.id)) b.closest(".row").classList.add("new");
+  });
+  listSeen.set(el, ids);
 }
 
 function renderWater(){
@@ -1305,7 +1379,7 @@ function renderWater(){
   const pct = wg ? Math.min(wd / wg, 1) : 0;
   $("wfill").style.height = (pct * 100) + "%";
   $("wfill").parentNode.classList.toggle("over", pct >= 0.42);
-  $("wpct").textContent = Math.round(wd / (wg || 1) * 100) + "%";
+  countTo($("wpct"), Math.round(wd / (wg || 1) * 100), "%");
   $("wml").textContent = fmtNum(wd) + " / " + fmtNum(wg) + " ml";
   renderList($("water-list"), today(S.water), "Chưa uống nước hôm nay", x =>
     '<div class="row">'
@@ -1373,9 +1447,16 @@ function ask(msg, opts){
     $("modal-no").textContent = opts.no || "Huỷ";
     $("modal-no").hidden = !!opts.single;
     $("modal-extra").hidden = !opts.extra; $("modal-extra").textContent = opts.extra || "";
+    $("modal").classList.remove("closing");
     $("modal").classList.add("show");
     // Kết quả: true = Đồng ý, false = nút thứ hai, "extra" = nút phụ, null = đóng (Esc / bấm ra ngoài)
-    modalDone = ok => { modalDone = null; $("modal").classList.remove("show"); res(ok); };
+    modalDone = ok => {
+      modalDone = null;
+      const m = $("modal");
+      m.classList.remove("show"); m.classList.add("closing");
+      setTimeout(() => m.classList.remove("closing"), 220);
+      res(ok);
+    };
     setTimeout(() => $("modal-yes").focus(), 30);
   });
 }
@@ -1479,7 +1560,7 @@ function showView(v){
   });
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   try{ history.replaceState(null, "", "#" + v); }catch(e){}
-  placeTabPill(typeof reduceMotion === "function");
+  placeTabPill(true);
 }
 let tabDragEnd = 0;
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
@@ -1489,7 +1570,7 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 }));
 
 /* ---------- liquid glass motion ---------- */
-const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function reduceMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 function placeTabPill(animate){
   const bar = document.querySelector(".tabbar"), pill = bar && bar.querySelector(".tab-pill"), on = bar && bar.querySelector(".tab.on");
   if(!pill || !on || !on.offsetWidth) return;
@@ -1503,7 +1584,7 @@ window.addEventListener("resize", () => placeTabPill(false));
 // Giọt nước loang ở chỗ chạm
 document.addEventListener("pointerdown", e => {
   if(reduceMotion()) return;
-  const el = e.target.closest && e.target.closest(".btn,.qbtn,.chip,.tab,.fcats button");
+  const el = e.target.closest && e.target.closest(".btn,.qbtn,.chip,.tab,.fcats button,.seg button,.opt,.del");
   if(!el || el.disabled) return;
   const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
   const drop = document.createElement("span");
@@ -1668,6 +1749,16 @@ document.addEventListener("click", e => {
   if(!d) return;
   const key = d.dataset.del;
   if(["water","exercise","food"].indexOf(key) < 0) return;
+  const row = d.closest(".row");
+  if(row && !reduceMotion()){
+    // bản sao của dòng trượt ra rồi tan đi, dữ liệu vẫn xoá ngay
+    const r = row.getBoundingClientRect(), g = row.cloneNode(true);
+    g.classList.remove("new"); g.classList.add("ghost"); g.setAttribute("aria-hidden", "true");
+    g.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+    Object.assign(g.style, {position:"fixed", left:r.left + "px", top:r.top + "px", width:r.width + "px", margin:"0"});
+    document.body.appendChild(g);
+    setTimeout(() => g.remove(), 450);
+  }
   const item = removeById(key, d.dataset.id);
   if(item) toast("Đã xoá", () => { S[key].push(item); commit(); });
 });
