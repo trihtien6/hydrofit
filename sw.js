@@ -1,6 +1,6 @@
 // HydroFit service worker — cho phép mở app khi không có mạng và hiện thông báo nhắc uống nước.
 // Mỗi lần phát hành bản mới: tăng VERSION để người dùng nhận bản cập nhật.
-const VERSION = "hydrofit-v3.8.0";
+const VERSION = "hydrofit-v3.8.1";
 const SHELL = [
   "./",
   "./index.html",

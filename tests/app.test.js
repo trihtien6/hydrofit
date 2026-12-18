@@ -480,6 +480,15 @@ test("vuốt ngang: sang tab bên cạnh, không vuốt từ ô nhập hay hàng
   assert.ok($("v-water").classList.contains("on"), "vuốt chéo/dọc không đổi tab");
 });
 
+test("dòng tác giả nằm cuối Cài đặt, bấm tên mở phần Về tác giả", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  assert.ok($("v-set").contains($("cr-author")) && !$("v-home").querySelector(".credit"));
+  w.showView("set");
+  $("cr-author").click();
+  assert.strictEqual($("fold-about").open, true);
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();

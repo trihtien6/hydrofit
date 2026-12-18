@@ -36,7 +36,7 @@ Web app theo dõi nước uống, calo nạp vào, calo đốt cháy. Giao diệ
 - Thống kê: chỉ gửi TÊN sự kiện qua `track(name)` (tối đa 1 lần/ngày), không bao giờ gửi số liệu, tên món, nội dung người dùng gõ. Thêm sự kiện mới → cập nhật bảng trong docs/HOSTING.md và privacy.html.
 - `CONFIG` ở đầu script là nơi duy nhất chứa cấu hình triển khai; không đưa khoá bí mật vào code (repo công khai).
 - App là portfolio của Trịnh Tiến (GitHub `trihtien6`), giấy phép MIT. Không bao giờ đưa email cá nhân vào code, README hay trang web.
-- Đổi giao diện đáng kể → chụp lại ảnh trong `docs/screenshots/` (390×844) và `og-image.jpg` (1200×630).
+- Đổi giao diện đáng kể → `npm run screenshots` để chụp lại `docs/screenshots/` (390×844) và `og-image.jpg` (1200×630), rồi xem lại ảnh. Khung og-image ở `scripts/og.html`.
 - **Giao diện sáng là mặc định** (`html[data-theme="light"]`), có chế độ tối và chữ cỡ lớn (`data-text="large"`). Màu mới phải dùng biến CSS (`--text`, `--muted`, `--water`, `--ok`…), không viết màu cố định trong JS/SVG. Đổi giao diện → kiểm tra cả sáng, tối và chữ lớn ở khung 390px.
 - Ẩn/hiện phần tử bằng thuộc tính `hidden` (đã có `[hidden]{display:none!important}`).
 - **Sức khoẻ:** mọi thứ về cân nặng, calo, tập luyện phải theo `docs/HEALTH.md` (không lập lộ trình cho người dưới 18 tuổi, không mục tiêu dưới BMI 18,5, calo ≥ max(BMR, 1.200 nữ/1.500 nam), giảm ≤ 1%/tuần). Không nới lỏng các giới hạn này.

@@ -517,7 +517,7 @@ textarea.ta:focus{border-color:rgba(251,146,60,.6);background:rgba(251,146,60,.0
 .stat .ok{color:var(--ok)}
 .stat .no{color:#fbbf24}
 a.lnk{color:#7dd3fc}
-.credit{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 4px}
+.credit{text-align:center;font-size:12px;color:var(--muted);margin:22px 0 4px}
 .credit a{color:#7dd3fc;text-decoration:none;font-weight:700}
 .about{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 .about .pic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:22px;font-weight:800;flex-shrink:0;
@@ -689,7 +689,6 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
       </div>
       <div class="hint" id="advice"></div>
     </div>
-    <div class="credit">Làm bởi <a id="cr-author" href="#set" data-goto="set">Trịnh Tiến</a> · <a id="cr-repo" href="https://github.com/trihtien6/hydrofit" target="_blank" rel="noopener">Mã nguồn</a></div>
   </section>
 
   <!-- WATER -->
@@ -813,7 +812,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
     </div>
     <div class="sect"><span class="dot" style="background:var(--cal)"></span>Đã nạp hôm nay: <span id="food-total" style="color:var(--cal)">0 kcal</span></div>
     <div class="list" id="food-list"></div>
-    <div class="sect" style="margin-top:18px"><span class="dot" style="background:var(--ok)"></span>Phân tích hôm nay</div>
+    <div class="sect" id="an-sect" style="margin-top:18px"><span class="dot" style="background:var(--ok)"></span>Phân tích hôm nay</div>
     <div class="an glass" id="an-box"></div>
   </section>
 
@@ -939,6 +938,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
       <div class="stat" id="an-info"></div>
       <div class="hint"><a class="lnk" href="privacy.html" target="_blank" rel="noopener">Chính sách quyền riêng tư</a></div>
     </div>
+    <div class="credit">Làm bởi <a id="cr-author" href="#set" data-goto="set">Trịnh Tiến</a> · <a id="cr-repo" href="https://github.com/trihtien6/hydrofit" target="_blank" rel="noopener">Mã nguồn</a></div>
   </section>
 </div>
 
@@ -1027,7 +1027,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.8.0"
+  version: "3.8.1"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -2905,7 +2905,7 @@ function renderAuthor(){
 }
 $("cr-author").addEventListener("click", e => {
   e.preventDefault();
-  showView("set");
+  $("fold-about").open = true;
   setTimeout(() => { try{ $("about").scrollIntoView({behavior:"smooth", block:"center"}); }catch(err){} }, 60);
 });
 function renderPrivacy(){

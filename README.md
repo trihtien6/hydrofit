@@ -11,7 +11,7 @@ App web tiếng Việt theo dõi nước uống, calo nạp vào và calo đốt
 
 ![PWA](https://img.shields.io/badge/PWA-offline-0ea5e9) ![JavaScript](https://img.shields.io/badge/JavaScript-thuần-f7df1e) ![Tests](https://img.shields.io/badge/tests-passing-34d399) ![License](https://img.shields.io/badge/license-MIT-a78bfa)
 
-<img src="docs/screenshots/1-tong-quan.jpg" width="200" alt="Tổng quan"> <img src="docs/screenshots/3-go-mon.jpg" width="200" alt="Gõ món ăn tự nhiên"> <img src="docs/screenshots/5-lo-trinh.jpg" width="200" alt="Lộ trình cân nặng"> <img src="docs/screenshots/6-ke-hoach-tap.jpg" width="200" alt="Kế hoạch tập"> <img src="docs/screenshots/2-nuoc.jpg" width="200" alt="Theo dõi nước">
+<img src="docs/screenshots/1-tong-quan.jpg" width="200" alt="Tổng quan"> <img src="docs/screenshots/3-go-mon.jpg" width="200" alt="Gõ món ăn tự nhiên"> <img src="docs/screenshots/5-lo-trinh.jpg" width="200" alt="Lộ trình cân nặng"> <img src="docs/screenshots/6-ke-hoach-tap.jpg" width="200" alt="Kế hoạch tập"> <img src="docs/screenshots/8-coc-nuoc.jpg" width="200" alt="Cốc nước toàn màn hình"> <img src="docs/screenshots/10-giao-dien-toi.jpg" width="200" alt="Giao diện tối">
 
 </div>
 
@@ -44,9 +44,10 @@ App web tiếng Việt theo dõi nước uống, calo nạp vào và calo đốt
 git clone https://github.com/trihtien6/hydrofit.git
 cd hydrofit
 npm install
-npm test         # 48 test
+npm test         # chạy toàn bộ test
 npm run dev      # http://localhost:5173
 npm run build    # tạo thư mục site/ để đưa lên web
+npm run screenshots  # chụp lại docs/screenshots/ và og-image.jpg (cần Chrome/Edge)
 ```
 
 Trên Windows có sẵn các tệp bấm đúp: `setup.cmd` (cài lần đầu), `test.cmd`, `dev.cmd`, `claude.cmd` (mở Claude Code trong thư mục dự án).
