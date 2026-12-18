@@ -1,5 +1,5 @@
-# Lưu ý: trên GitHub Pages (trihtien6.github.io/hydrofit/) máy tìm kiếm chỉ đọc robots.txt ở gốc tên miền,
-# nên tệp này chỉ có tác dụng khi app đặt ở gốc một tên miền (Cloudflare Pages / Netlify / tên miền riêng).
+# Lưu ý: máy tìm kiếm chỉ đọc robots.txt ở gốc tên miền — trên GitHub Pages đó là repo trihtien6/trihtien6.github.io;
+# tệp này chỉ có tác dụng khi app đặt ở gốc một tên miền (Cloudflare Pages / Netlify / tên miền riêng).
 User-agent: *
 Allow: /
 

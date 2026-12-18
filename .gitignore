@@ -1,2 +1,5 @@
 node_modules/
 site/
+
+# APK Android tạo bởi android/build-release.ps1
+/hydrofit.apk

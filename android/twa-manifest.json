@@ -1,0 +1,60 @@
+{
+  "packageId": "io.github.trihtien6.hydrofit",
+  "host": "trihtien6.github.io",
+  "name": "HydroFit — Sức khoẻ",
+  "launcherName": "HydroFit",
+  "display": "standalone",
+  "themeColor": "#E7F3FF",
+  "themeColorDark": "#0A1628",
+  "navigationColor": "#F3F8FD",
+  "navigationColorDark": "#0A1628",
+  "navigationDividerColor": "#DBE6F2",
+  "navigationDividerColorDark": "#0A1628",
+  "backgroundColor": "#F3F8FD",
+  "enableNotifications": true,
+  "startUrl": "/hydrofit/",
+  "iconUrl": "https://trihtien6.github.io/hydrofit/icons/icon-512.png",
+  "maskableIconUrl": "https://trihtien6.github.io/hydrofit/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "D:\\Android\\keys\\hydrofit.keystore",
+    "alias": "hydrofit"
+  },
+  "appVersionName": "3.5.2",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Uống nước",
+      "shortName": "Uống nước",
+      "url": "https://trihtien6.github.io/hydrofit/#water",
+      "chosenIconUrl": "https://trihtien6.github.io/hydrofit/icons/icon-192.png"
+    },
+    {
+      "name": "Ghi món ăn",
+      "shortName": "Ghi món ăn",
+      "url": "https://trihtien6.github.io/hydrofit/#food",
+      "chosenIconUrl": "https://trihtien6.github.io/hydrofit/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-core-1.28.1",
+  "webManifestUrl": "https://trihtien6.github.io/hydrofit/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://trihtien6.github.io/hydrofit/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "3.5.2"
+}

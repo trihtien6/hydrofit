@@ -14,6 +14,7 @@ Web app theo dõi nước uống, calo nạp vào, calo đốt cháy. Giao diệ
 - `sw.js`, `manifest.webmanifest`, `icons/` — PWA. Phát hành bản mới → tăng `VERSION` trong `sw.js`.
 - `site-files.txt` + `scripts/build.js` — danh sách tệp đưa lên web; thêm tệp web mới phải thêm vào đây (và vào `SHELL` trong sw.js).
 - `docs/HOSTING.md`, `docs/PUSH.md` — hướng dẫn đăng web, thiết kế máy chủ nhắc nhở.
+- `android/` — app Android dạng TWA bọc bản web (xem `docs/ANDROID.md`). Sửa web không cần build lại APK. Không đưa khoá ký `*.keystore` lên git.
 - Dữ liệu: ghi kép localStorage + IndexedDB, khoá `hydrofit_v2`; khi mở app, bản có `savedAt` mới hơn thắng (`restore()`).
 
 ## Lệnh

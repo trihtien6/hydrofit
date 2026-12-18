@@ -1,0 +1,11 @@
+# Bản build và cấu hình riêng của máy
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.idsig
+# KHÔNG BAO GIỜ đưa khoá ký app lên repo công khai
+*.keystore
+*.jks
