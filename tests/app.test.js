@@ -495,6 +495,35 @@ test("dòng tác giả nằm cuối Cài đặt, bấm tên mở phần Về tá
   assert.strictEqual($("fold-about").open, true);
 });
 
+test("phím ← → đổi tab, không bắt phím khi đang gõ", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  $("onb").classList.remove("show"); // người dùng đã qua màn chào
+  w.showView("water");
+  const key = (k, target) => (target || w.document.body).dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true }));
+  key("ArrowRight");
+  assert.ok($("v-ex").classList.contains("on"));
+  key("ArrowLeft"); key("ArrowLeft");
+  assert.ok($("v-home").classList.contains("on"));
+  key("ArrowLeft");
+  assert.ok($("v-home").classList.contains("on"), "tab đầu: không đi tiếp");
+  w.showView("water");
+  key("ArrowRight", $("w-ml"));
+  assert.ok($("v-water").classList.contains("on"), "đang gõ trong ô nhập: giữ nguyên tab");
+});
+
+test("màn cốc lớn: hiện giờ uống gần nhất", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  assert.match(w.lastDrinkText(), /chưa uống/);
+  w.addWater(250);
+  assert.match(w.lastDrinkText(), /^Lần cuối: \d\d:\d\d · vừa xong$/);
+  assert.match(w.lastDrinkText(Date.now() + 125 * 60000), /2 giờ 5 phút trước|2 giờ trước/);
+  assert.match(w.lastDrinkText(Date.now() + 40 * 60000), /40 phút trước/);
+  $("cup").click();
+  assert.match($("cupfs-last").textContent, /^Lần cuối/);
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();

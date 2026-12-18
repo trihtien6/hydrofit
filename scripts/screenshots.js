@@ -128,6 +128,10 @@ async function main(){
     await shot(path.join(shotDir, "9-menu-nhanh.jpg"));
     await js('closeQmenu(); S.ui.theme = "dark"; applyUI(); showView("home"); window.scrollTo(0,0);');
     await shot(path.join(shotDir, "10-giao-dien-toi.jpg"));
+    // khung máy tính 1280×800 (giao diện sáng) để xem bố cục desktop bằng ảnh thật
+    await js('S.ui.theme = "light"; applyUI(); showView("home"); window.scrollTo(0,0);');
+    await size(1280, 800, false);
+    await shot(path.join(shotDir, "11-may-tinh.jpg"));
 
     // og-image: ghép 2 ảnh vào khung 1200×630
     console.log("Ghép og-image 1200×630:");

@@ -415,6 +415,7 @@ html[data-theme="light"] .cupfs{background:rgba(231,243,255,.78)}
 .cupfs-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:56px;height:36px;border-radius:18px;
   border:1px solid var(--gborder);background:var(--glass-2);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
 .cupfs-note{font-size:17px;font-weight:700;text-align:center;min-height:24px}
+.cupfs-last{font-size:14px;color:var(--muted);text-align:center;margin-top:-16px;min-height:18px}
 .cupfs-undo{border:1px solid var(--gborder);background:var(--glass-2);color:var(--text);font:inherit;font-size:14px;font-weight:700;
   padding:9px 16px;border-radius:14px;cursor:pointer;margin-top:-10px}
 .cupfs-undo:active{transform:scale(.96)}
@@ -1006,6 +1007,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
   <button type="button" class="cupfs-x" id="cupfs-x" aria-label="Thu nhỏ cốc nước"><span aria-hidden="true">⌄</span></button>
   <div class="cupfs-slot" id="cupfs-slot"></div>
   <div class="cupfs-note" id="cupfs-note"></div>
+  <div class="cupfs-last" id="cupfs-last"></div>
   <button type="button" class="cupfs-undo" id="cupfs-undo" hidden>↶ Bỏ lần vừa thêm</button>
   <div class="cupfs-add">
     <button type="button" class="qbtn" data-fs-ml="150" aria-label="Thêm 150 ml">+150</button>
@@ -1031,7 +1033,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.8.2"
+  version: "3.8.3"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1465,6 +1467,15 @@ function renderList(el, logs, emptyText, rowFn){
   listSeen.set(el, ids);
 }
 
+/* "Lần cuối: 14:00 · 2 giờ trước" — để biết đã lâu chưa uống mà không phải mở danh sách */
+function lastDrinkText(now){
+  const t = today(S.water);
+  if(!t.length) return "Hôm nay chưa uống lần nào";
+  const ts = Math.max.apply(null, t.map(x => x.ts));
+  const m = Math.max(0, Math.round(((now || Date.now()) - ts) / 60000));
+  const ago = m < 1 ? "vừa xong" : m < 60 ? m + " phút trước" : Math.floor(m / 60) + " giờ" + (m % 60 >= 10 ? " " + (m % 60) + " phút" : "") + " trước";
+  return "Lần cuối: " + fmtTime(ts) + " · " + ago;
+}
 function renderWater(){
   const wg = waterGoal(0), wd = waterTotal();
   const pct = wg ? Math.min(wd / wg, 1) : 0;
@@ -1473,6 +1484,7 @@ function renderWater(){
   countTo($("wpct"), Math.round(wd / (wg || 1) * 100), "%");
   $("wml").textContent = fmtNum(wd) + " / " + fmtNum(wg) + " ml";
   $("cupfs-note").textContent = wd >= wg ? "Đã đủ nước hôm nay 🎉" : "Còn thiếu " + fmtNum(wg - wd) + " ml";
+  $("cupfs-last").textContent = lastDrinkText();
   renderList($("water-list"), today(S.water), "Chưa uống nước hôm nay", x =>
     '<div class="row">'
     + '<div class="ic" style="background:rgba(56,189,248,.18)">💧</div>'
@@ -1803,6 +1815,7 @@ function openCup(){
   if(!fs.hidden) return;
   closeQmenu();
   cupAdds = []; $("cupfs-undo").hidden = true;
+  $("cupfs-last").textContent = lastDrinkText();
   const r0 = cup.getBoundingClientRect();
   cupPh = document.createElement("div"); cupPh.className = "cup-ph"; cupPh.setAttribute("aria-hidden", "true");
   cup.parentNode.insertBefore(cupPh, cup);
@@ -1861,6 +1874,18 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("cupfs")
   });
 })();
 
+/* Máy tính: phím ← → để sang tab bên cạnh (không bắt phím khi đang gõ hay đang mở hộp thoại) */
+document.addEventListener("keydown", e => {
+  if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target;
+  if(t && t.closest && t.closest("input,textarea,select,[contenteditable],details>summary")) return;
+  if(!$("cupfs").hidden || !$("qmenu").hidden || $("modal").classList.contains("show") || $("onb").classList.contains("show")) return;
+  if(swipeTab(e.key === "ArrowRight" ? 1 : -1)){
+    e.preventDefault();
+    const b = document.querySelector('.tabbar [data-v].on');
+    if(b && document.activeElement && document.activeElement.closest && document.activeElement.closest(".tabbar")) b.focus();
+  }
+});
 /* Vuốt ngang trên nội dung để sang tab bên cạnh */
 const TAB_ORDER = ["home", "water", "ex", "food", "set"];
 function hScrollable(el){
@@ -1917,6 +1942,9 @@ function swipeTab(dir){
       const now = Date.now();
       if(now > st.lt){ st.vx = (e.clientX - st.lx) / (now - st.lt); st.lx = e.clientX; st.lt = now; }
       paint(dx);
+      // rung nhẹ đúng lúc vượt ngưỡng: thả tay ở đây là sang tab
+      const armed = Math.abs(dx) > 70 && hasNext(dx < 0 ? 1 : -1);
+      if(armed !== !!st.armed){ st.armed = armed; if(armed){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(err){} } }
     }
   });
   app.addEventListener("pointercancel", () => { if(st && st.lock === "x") release(true); st = null; });
