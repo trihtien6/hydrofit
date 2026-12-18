@@ -87,14 +87,14 @@ button,input,select{font-family:inherit}
   66%{transform:translate(-30px,25px) scale(.92)}
 }
 @media (prefers-reduced-motion: reduce){
-  .blob,.water-fill .wave{animation:none}
+  .blob,.water-fill .wave,.bubble{animation:none}
   .view{animation:none}
 }
 /* ---- glass ---- */
 .glass{
   background:var(--glass);
-  backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
   border:1px solid var(--gborder);
   border-radius:22px;
   box-shadow:inset 0 1px 1px rgba(255,255,255,0.22), 0 10px 34px rgba(0,0,0,0.35);
@@ -148,9 +148,11 @@ button,input,select{font-family:inherit}
 .water-fill{
   position:absolute;left:0;right:0;bottom:0;
   background:linear-gradient(180deg, rgba(56,189,248,0.9), rgba(12,74,110,0.95));
-  transition:height .9s cubic-bezier(.4,0,.2,1);
+  transition:height 1s cubic-bezier(.34,1.25,.64,1);
 }
-.water-fill .wave{position:absolute;top:-13px;left:0;width:200%;height:18px;animation:waveMove 3.2s linear infinite}
+.water-fill .waves{position:absolute;top:-13px;left:0;right:0;height:18px;transform-origin:50% 100%}
+.water-fill .wave{position:absolute;top:0;left:0;width:200%;height:18px;animation:waveMove 3.2s linear infinite}
+.water-fill .wave.back{top:-3px;animation-duration:5.4s;animation-direction:reverse}
 @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .glasswater .pct{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -227,8 +229,8 @@ html[data-theme="dark"] .fcats button.sel{color:#0a1628}
   position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-b));z-index:20;
   display:flex;gap:4px;padding:8px;border-radius:24px;width:calc(100% - 32px);max-width:448px;
   background:rgba(16,30,54,0.72);
-  backdrop-filter:blur(26px) saturate(180%);
-  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  backdrop-filter:blur(26px) saturate(140%);
+  -webkit-backdrop-filter:blur(26px) saturate(140%);
   border:1px solid var(--gborder);
   box-shadow:0 12px 40px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.2);
 }
@@ -246,16 +248,90 @@ html[data-theme="dark"] .fcats button.sel{color:#0a1628}
 .statline{display:flex;justify-content:space-between;padding:10px 2px;font-size:13px;color:var(--muted)}
 .statline b{color:var(--text);font-weight:700}
 .hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5}
+/* viền sáng theo hướng ánh sáng (trên-trái sáng, dưới-phải tối) — ý tưởng từ Prismal */
+.glass{position:relative}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(125,211,252,.28));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+html[data-theme="light"] .glass::before{background:linear-gradient(140deg, rgba(56,189,248,.38), rgba(56,189,248,0) 45%, rgba(3,105,161,0) 70%, rgba(3,105,161,.14))}
+/* ---- liquid glass motion (chỉ dùng transform/opacity cho nhẹ; tắt khi máy bật giảm chuyển động) ---- */
+.tab{position:relative;z-index:1}
+.tab-pill{position:absolute;top:8px;bottom:8px;left:0;width:0;z-index:0;pointer-events:none;opacity:0;
+  transition:transform .5s cubic-bezier(.34,1.45,.64,1), width .5s cubic-bezier(.34,1.45,.64,1), opacity .2s}
+.tab-pill i{position:absolute;inset:0;border-radius:16px;background:rgba(56,189,248,.2);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.3), inset 1.5px 0 0 rgba(255,110,150,.22), inset -1.5px 0 0 rgba(90,170,255,.32),
+    inset 0 -6px 12px rgba(56,189,248,.12), 0 6px 16px rgba(56,189,248,.22)}
+.tab-pill i.squish{animation:squish .5s cubic-bezier(.34,1.45,.64,1)}
+.tabbar.liquid .tab-pill{opacity:1}
+.tabbar.liquid .tab.on{background:transparent}
+.tabbar.still .tab-pill{transition:none}
+/* giữ và kéo: viên kính phồng lên, nổi trên thanh, đi theo ngón tay */
+.tabbar{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tabbar .tab,.tabbar .ti{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tabbar.drag{transform:translateX(-50%) scale(1.025)}
+.tabbar.drag .tab-pill{transition:transform .12s cubic-bezier(.2,.8,.2,1), width .2s}
+.tabbar.drag .tab-pill i{background:rgba(125,211,252,.26);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.65), inset 2px 0 0 rgba(255,110,150,.25), inset -2px 0 0 rgba(90,170,255,.35),
+    inset 0 -8px 14px rgba(56,189,248,.18), 0 10px 26px rgba(56,189,248,.38)}
+html[data-theme="light"] .tabbar.drag .tab-pill i{background:rgba(224,242,254,.92);
+  box-shadow:inset 0 1px 2px #fff, inset 0 -6px 12px rgba(3,105,161,.10), 0 10px 24px rgba(3,105,161,.24), 0 0 0 1px rgba(3,105,161,.14)}
+.tab .ti{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.tabbar.drag .tab.on:not(.hover){color:var(--muted)}
+.tab.hover{color:#7dd3fc}
+html[data-theme="light"] .tab.hover{color:#0369a1}
+.tab.hover .ti{transform:scale(1.25) translateY(-2px)}
+html[data-theme="light"] .tab-pill i{background:#e0f2fe;box-shadow:inset 0 1px 1px #fff, 0 4px 12px rgba(3,105,161,.16)}
+html[data-theme="light"] .tabbar.liquid .tab.on{background:transparent}
+@keyframes squish{0%{transform:scale(1)}30%{transform:scale(1.16,.8)}60%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
+.tab.on .ti{animation:iconPop .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes iconPop{0%{transform:scale(.7) translateY(3px)}55%{transform:scale(1.2) translateY(-2px)}100%{transform:none}}
+/* thẻ kính trượt lên lần lượt khi đổi tab */
+.view.on>*{animation:glassRise .35s cubic-bezier(.32,.72,0,1) both}
+.view.on>*:nth-child(2){animation-delay:.04s}.view.on>*:nth-child(3){animation-delay:.08s}
+.view.on>*:nth-child(4){animation-delay:.12s}.view.on>*:nth-child(5){animation-delay:.16s}
+.view.on>*:nth-child(n+6){animation-delay:.2s}
+@keyframes glassRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+/* bấm nút: giọt nước loang + nảy lại */
+.btn,.qbtn,.chip,.fcats button,.tab{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.btn,.qbtn,.chip{transition:transform .45s cubic-bezier(.34,1.56,.64,1), background .2s}
+.btn:active,.qbtn:active,.chip:active{transition-duration:.08s}
+.drop{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);opacity:.9;
+  background:radial-gradient(circle, rgba(255,255,255,.6) 0%, rgba(255,255,255,.25) 45%, rgba(255,255,255,0) 70%);
+  animation:dropOut .65s cubic-bezier(.2,.8,.2,1) forwards}
+html[data-theme="light"] .btn.ghost .drop,html[data-theme="light"] .qbtn .drop,html[data-theme="light"] .chip .drop,
+html[data-theme="light"] .tab .drop,html[data-theme="light"] .fcats button:not(.sel) .drop{
+  background:radial-gradient(circle, rgba(3,119,184,.28) 0%, rgba(3,119,184,.12) 45%, rgba(3,119,184,0) 70%)}
+@keyframes dropOut{to{transform:scale(1);opacity:0}}
+/* cốc nước: bọt khí + sóng sánh khi thêm nước */
+.bubble{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.9), rgba(255,255,255,.25) 60%, transparent 70%);
+  animation:bubbleUp 4.5s ease-in infinite;opacity:0}
+.b-1{left:24%}.b-2{left:58%;width:5px;height:5px;animation-delay:1.6s;animation-duration:5.2s}.b-3{left:76%;width:9px;height:9px;animation-delay:3s}
+@keyframes bubbleUp{0%{transform:translate(0,0);opacity:0}15%{opacity:.85}60%{transform:translate(4px,-90px)}100%{transform:translate(-3px,-180px);opacity:0}}
+.glasswater.slosh .waves{animation:slosh .9s cubic-bezier(.34,1.45,.64,1)}
+.glasswater.slosh{animation:cupJelly .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slosh{0%{transform:scaleY(1)}25%{transform:scaleY(2.3) skewX(-6deg)}55%{transform:scaleY(.7) skewX(4deg)}80%{transform:scaleY(1.2)}100%{transform:none}}
+@keyframes cupJelly{0%{transform:scale(1)}30%{transform:scale(1.03,.97)}60%{transform:scale(.99,1.02)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
+  .drop,.bubble{display:none}
+}
 /* ---- toast ---- */
 .toast{
-  position:fixed;left:50%;bottom:calc(98px + var(--safe-b));transform:translate(-50%,20px);z-index:30;
-  display:flex;align-items:center;gap:14px;padding:11px 14px 11px 16px;border-radius:14px;
-  background:rgba(15,28,50,.92);border:1px solid var(--gborder);font-size:13.5px;font-weight:600;
-  box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
-  width:max-content;max-width:calc(100% - 32px);
+  /* Thanh thông báo: nền đặc (không trong suốt) để không lẫn với nội dung phía sau, chữ to và trắng */
+  position:fixed;left:50%;bottom:calc(104px + var(--safe-b));transform:translate(-50%,16px);z-index:30;
+  display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;border-radius:16px;
+  background:#0f1d33;color:#fff;border:1px solid rgba(255,255,255,.18);
+  font-size:15.5px;line-height:1.4;font-weight:700;letter-spacing:.1px;
+  box-shadow:0 14px 40px rgba(2,8,23,.55),0 0 0 4px rgba(15,29,51,.08);
+  opacity:0;pointer-events:none;transition:opacity .2s, transform .35s cubic-bezier(.32,.72,0,1);
+  width:calc(100% - 32px);max-width:448px;box-sizing:border-box;
 }
+.toast #toast-msg{flex:1;min-width:0}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{white-space:nowrap;border:none;background:none;color:#7dd3fc;font-weight:800;font-size:13.5px;cursor:pointer;padding:4px}
+.toast button{white-space:nowrap;border:none;background:rgba(125,211,252,.16);color:#7dd3fc;font-weight:800;font-size:14.5px;cursor:pointer;padding:8px 12px;border-radius:10px}
 .modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:rgba(3,8,18,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .modal.show{display:grid}
 .modal .box{width:100%;max-width:400px;padding:20px;background:rgba(15,28,50,.96)}
@@ -502,9 +578,15 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
     <div class="waterbox glass">
       <div class="glasswater" role="img" aria-labelledby="wml">
         <div class="water-fill" id="wfill" style="height:0%">
-          <svg class="wave" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 9 Q 25 0 50 9 T 100 9 T 150 9 T 200 9 V18 H0 Z" fill="rgba(56,189,248,0.95)"/>
-          </svg>
+          <div class="waves" aria-hidden="true">
+            <svg class="wave back" viewBox="0 0 200 18" preserveAspectRatio="none">
+              <path d="M0 9 Q 25 18 50 9 T 100 9 T 150 9 T 200 9 V18 H0 Z" fill="rgba(125,211,252,0.55)"/>
+            </svg>
+            <svg class="wave" viewBox="0 0 200 18" preserveAspectRatio="none">
+              <path d="M0 9 Q 25 0 50 9 T 100 9 T 150 9 T 200 9 V18 H0 Z" fill="rgba(56,189,248,0.95)"/>
+            </svg>
+          </div>
+          <i class="bubble b-1" aria-hidden="true"></i><i class="bubble b-2" aria-hidden="true"></i><i class="bubble b-3" aria-hidden="true"></i>
         </div>
         <div class="pct"><b id="wpct">0%</b><span id="wml">0 / 0 ml</span></div>
       </div>
@@ -681,13 +763,14 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         </select>
       </div>
       <button class="btn ghost" id="r-save" style="margin-bottom:10px">Lưu cài đặt nhắc</button>
-      <button class="btn" id="r-alarm" hidden style="margin-bottom:10px">⏰ Đặt báo thức trên điện thoại</button>
+      <button class="btn ghost" id="r-alarm" hidden style="margin-bottom:10px">⏰ Đặt lại báo thức trên điện thoại</button>
       <button class="btn ghost" id="r-alarm-show" hidden>Mở danh sách báo thức của máy</button>
       <button class="btn ghost" id="r-ics">Thêm lịch nhắc vào Lịch điện thoại (.ics)</button>
       <div class="hint" id="r-info">Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch.</div>
     </div>
 
-    <div class="sect"><span class="dot" style="background:var(--muted)"></span>Dữ liệu</div>
+    <details class="fold" id="fold-data">
+    <summary class="sect"><span class="dot" style="background:var(--muted)"></span>Dữ liệu &amp; sao lưu<span class="chev" aria-hidden="true">›</span></summary>
     <div class="glass" style="padding:18px;margin-bottom:16px">
       <div class="stat" id="st-info">Đang kiểm tra bộ nhớ…</div>
       <button class="btn ghost" id="st-protect" style="margin-bottom:10px" hidden>Bảo vệ dữ liệu khỏi bị trình duyệt tự xoá</button>
@@ -712,8 +795,10 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
       <button class="btn danger" id="d-wipe">Xoá toàn bộ dữ liệu trên máy này</button>
       <div class="hint">Dữ liệu chỉ lưu trên thiết bị này, tự giữ 90 ngày gần nhất. Số liệu calo và nước là ước tính, không thay thế tư vấn y tế.</div>
     </div>
+    </details>
 
-    <div class="sect"><span class="dot" style="background:#a78bfa"></span>Về tác giả</div>
+    <details class="fold" id="fold-about">
+    <summary class="sect"><span class="dot" style="background:#a78bfa"></span>Về tác giả<span class="chev" aria-hidden="true">›</span></summary>
     <div class="glass" style="padding:18px;margin-bottom:16px" id="about">
       <div class="about">
         <div class="pic" id="ab-pic" aria-hidden="true">TT</div>
@@ -723,9 +808,10 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         <a id="ab-github" href="https://github.com/trihtien6" target="_blank" rel="noopener">GitHub</a>
         <a id="ab-repo" href="https://github.com/trihtien6/hydrofit" target="_blank" rel="noopener">Mã nguồn app</a>
       </div>
-      <div class="stack" aria-label="Công nghệ"><span>PWA · offline</span><span>JavaScript thuần</span><span>IndexedDB</span><span>Tách câu tiếng Việt</span><span>Service Worker</span><span>48 test tự động</span><span>CI/CD GitHub Actions</span></div>
+      <div class="stack" aria-label="Công nghệ"><span>PWA · offline</span><span>JavaScript thuần</span><span>IndexedDB</span><span>Tách câu tiếng Việt</span><span>Service Worker</span><span>Test tự động</span><span>CI/CD GitHub Actions</span></div>
       <div class="hint">Góp ý, báo lỗi: mở “Issues” trên trang mã nguồn. Phiên bản <span id="ab-ver"></span></div>
     </div>
+    </details>
 
     <div class="sect"><span class="dot" style="background:var(--muted)"></span>Quyền riêng tư</div>
     <div class="glass" style="padding:18px">
@@ -737,6 +823,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
 </div>
 
 <nav class="tabbar" aria-label="Điều hướng">
+  <span class="tab-pill" aria-hidden="true"><i></i></span>
   <button class="tab on" data-v="home" aria-current="page"><span class="ti" aria-hidden="true">◎</span>Tổng quan</button>
   <button class="tab" data-v="water"><span class="ti" aria-hidden="true">💧</span>Nước</button>
   <button class="tab" data-v="ex"><span class="ti" aria-hidden="true">🏃</span>Kế hoạch</button>
@@ -808,7 +895,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.6.0"
+  version: "3.6.1"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1306,7 +1393,9 @@ function toast(msg, undo){
   undoFn = undo || null;
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $("toast").classList.remove("show"); undoFn = null; }, 4000);
+  // Câu dài hiện lâu hơn để kịp đọc (3,5–7 giây)
+  const ms = Math.min(7000, Math.max(3500, 1500 + String(msg).length * 60));
+  toastTimer = setTimeout(() => { $("toast").classList.remove("show"); undoFn = null; }, ms);
 }
 $("toast-undo").addEventListener("click", () => {
   const fn = undoFn; undoFn = null;
@@ -1390,11 +1479,113 @@ function showView(v){
   });
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   try{ history.replaceState(null, "", "#" + v); }catch(e){}
+  placeTabPill(typeof reduceMotion === "function");
 }
+let tabDragEnd = 0;
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  if(Date.now() - tabDragEnd < 400) return; // vừa kéo xong: đã chọn tab khi thả tay
   showView(t.dataset.v);
   window.scrollTo({top:0, behavior:"smooth"});
 }));
+
+/* ---------- liquid glass motion ---------- */
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function placeTabPill(animate){
+  const bar = document.querySelector(".tabbar"), pill = bar && bar.querySelector(".tab-pill"), on = bar && bar.querySelector(".tab.on");
+  if(!pill || !on || !on.offsetWidth) return;
+  bar.classList.toggle("still", !animate);
+  pill.style.width = on.offsetWidth + "px";
+  pill.style.transform = "translateX(" + on.offsetLeft + "px)";
+  bar.classList.add("liquid");
+  if(animate && !reduceMotion()){ const i = pill.firstElementChild; i.classList.remove("squish"); void i.offsetWidth; i.classList.add("squish"); }
+}
+window.addEventListener("resize", () => placeTabPill(false));
+// Giọt nước loang ở chỗ chạm
+document.addEventListener("pointerdown", e => {
+  if(reduceMotion()) return;
+  const el = e.target.closest && e.target.closest(".btn,.qbtn,.chip,.tab,.fcats button");
+  if(!el || el.disabled) return;
+  const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+  const drop = document.createElement("span");
+  drop.className = "drop";
+  drop.setAttribute("aria-hidden", "true");
+  drop.style.width = drop.style.height = d + "px";
+  drop.style.left = (e.clientX - r.left - d/2) + "px";
+  drop.style.top = (e.clientY - r.top - d/2) + "px";
+  el.appendChild(drop);
+  setTimeout(() => drop.remove(), 700);
+}, {passive:true});
+/* Giữ rồi kéo trên thanh menu để chuyển tab: viên kính đi theo ngón tay, thả tay là chọn */
+(function(){
+  const bar = document.querySelector(".tabbar");
+  if(!bar) return;
+  const pill = bar.querySelector(".tab-pill"), tabs = [...bar.querySelectorAll(".tab")];
+  let st = null;
+  const buzz = (ms) => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
+  const tabAt = (x) => {
+    let best = null, d = Infinity;
+    tabs.forEach(t => { const r = t.getBoundingClientRect(), dd = Math.abs(x - (r.left + r.width/2)); if(dd < d){ d = dd; best = t; } });
+    return best;
+  };
+  function follow(x){
+    const t = tabAt(x);
+    if(t && t !== st.cur){
+      if(st.cur){ st.cur.classList.remove("hover"); buzz(5); }
+      t.classList.add("hover"); st.cur = t;
+    }
+    if(!pill || !st.cur) return;
+    const br = bar.getBoundingClientRect(), w = st.cur.offsetWidth;
+    const pad = 8, left = Math.max(pad, Math.min(br.width - bar.clientLeft*2 - pad - w, x - br.left - bar.clientLeft - w/2));
+    // kéo nhanh thì giọt kính bị kéo dài ra, chậm lại thì tròn lại
+    const now = performance.now(), v = Math.abs(x - st.vx) / Math.max(16, now - st.vt);
+    st.vx = x; st.vt = now;
+    const sx = reduceMotion() ? 1 : Math.min(1.3, 1 + v * 0.35);
+    pill.style.width = w + "px";
+    pill.style.transform = "translateX(" + left.toFixed(1) + "px) scale(" + (1.1 * sx).toFixed(3) + "," + (1.14 / Math.sqrt(sx)).toFixed(3) + ")";
+    clearTimeout(st.relax);
+    if(sx > 1) st.relax = setTimeout(() => { if(st && st.dragging){ st.vt = performance.now() - 1000; follow(st.x); } }, 90);
+  }
+  function startDrag(e){
+    if(!st || st.dragging) return;
+    st.dragging = true;
+    bar.classList.add("drag"); bar.classList.remove("still");
+    try{ if(e && bar.setPointerCapture) bar.setPointerCapture(e.pointerId); }catch(err){}
+    buzz(8);
+    follow(st.x);
+  }
+  function stop(pick){
+    if(!st) return;
+    clearTimeout(st.timer); clearTimeout(st.relax);
+    const was = st.dragging, t = st.cur;
+    tabs.forEach(x => x.classList.remove("hover"));
+    bar.classList.remove("drag");
+    st = null;
+    if(!was) return;
+    tabDragEnd = Date.now();
+    if(pick && t){ showView(t.dataset.v); window.scrollTo({top:0, behavior:"smooth"}); }
+    else placeTabPill(true);
+  }
+  bar.addEventListener("pointerdown", e => {
+    if(e.button > 0) return;
+    st = {x: e.clientX, x0: e.clientX, vx: e.clientX, vt: performance.now(), cur: null, dragging: false};
+    st.timer = setTimeout(() => startDrag(e), 220); // giữ yên 0,22 giây cũng vào chế độ kéo
+  });
+  bar.addEventListener("pointermove", e => {
+    if(!st) return;
+    st.x = e.clientX;
+    if(!st.dragging && Math.abs(e.clientX - st.x0) > 8) startDrag(e);
+    if(st.dragging){ e.preventDefault(); follow(e.clientX); }
+  });
+  bar.addEventListener("pointerup", () => stop(true));
+  bar.addEventListener("pointercancel", () => stop(false));
+  bar.addEventListener("contextmenu", e => e.preventDefault());
+})();
+function sloshCup(){
+  const c = document.querySelector(".glasswater");
+  if(!c || reduceMotion()) return;
+  c.classList.remove("slosh"); void c.offsetWidth; c.classList.add("slosh");
+  setTimeout(() => c.classList.remove("slosh"), 950);
+}
 
 /* ---------- events ---------- */
 function addWater(ml){
@@ -1404,6 +1595,7 @@ function addWater(ml){
   S.water.push(item);
   track("ghi-nuoc");
   commit("Đã thêm " + ml + " ml", () => removeById("water", item.id));
+  sloshCup();
 }
 document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () => addWater(b.dataset.ml)));
 $("w-custom").addEventListener("submit", e => {
@@ -1820,9 +2012,10 @@ function renderReminder(){
   if(!("Notification" in window)) perm = " Trình duyệt này không hỗ trợ thông báo — app sẽ nhắc bằng dòng báo khi đang mở.";
   else if(Notification.permission === "denied") perm = " Bạn đã chặn thông báo cho trang này; hãy bật lại trong cài đặt trình duyệt.";
   const android = isAndroid();
+  if(android) perm = "";
   $("r-alarm").hidden = !android; $("r-alarm-show").hidden = !android; $("r-ics").hidden = android;
   $("r-info").textContent = (android
-    ? "Thông báo trong app chỉ hiện khi app đang mở. Muốn được nhắc cả khi đã đóng app, bấm “Đặt báo thức trên điện thoại”: app HydroFit sẽ tự đặt báo thức lặp lại hằng ngày trong ứng dụng Đồng hồ (" + reminderTimes().length + " báo thức)."
+    ? "Bật nhắc nhở → app HydroFit tự đặt " + reminderTimes().length + " báo thức lặp lại hằng ngày trong ứng dụng Đồng hồ (kêu cả khi đã đóng app) rồi mở danh sách báo thức. Đổi giờ thì xoá các báo thức “HydroFit” cũ trong Đồng hồ, rồi bấm “Đặt lại báo thức”."
     : "Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch.") + perm;
 }
 /* Báo thức Android: trang web mở intent:// tới AlarmActivity của app HydroFit (android/).
@@ -1856,6 +2049,21 @@ async function askNotify(){
 $("r-on").addEventListener("change", async () => {
   if(!readReminderForm()){ $("r-on").checked = S.reminder.on; return; }
   S.reminder.on = $("r-on").checked;
+  if(isAndroid()){
+    // Android: bật = đặt báo thức trong Đồng hồ (kêu cả khi đóng app); tắt = mở danh sách báo thức để tắt
+    if(S.reminder.on){
+      const n = reminderTimes().length;
+      if(n > 30){ S.reminder.on = false; $("r-on").checked = false; toast("Tối đa 30 báo thức — hãy chọn khoảng nhắc dài hơn"); return; }
+      S.reminder.last = Date.now();
+      commit("Đang mở Đồng hồ để đặt " + n + " báo thức…");
+      track("dat-bao-thuc");
+      openUrl(alarmIntentUrl(false));
+    } else {
+      commit("Đã tắt nhắc trong app — hãy tắt các báo thức “HydroFit” trong Đồng hồ");
+      openUrl(alarmIntentUrl(true));
+    }
+    return;
+  }
   if(S.reminder.on){
     const ok = await askNotify();
     S.reminder.last = Date.now();

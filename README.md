@@ -9,7 +9,7 @@ App web tiếng Việt theo dõi nước uống, calo nạp vào và calo đốt
 
 ### [👉 Dùng thử ngay](https://trihtien6.github.io/hydrofit/)
 
-![PWA](https://img.shields.io/badge/PWA-offline-0ea5e9) ![JavaScript](https://img.shields.io/badge/JavaScript-thuần-f7df1e) ![Tests](https://img.shields.io/badge/tests-48%20passing-34d399) ![License](https://img.shields.io/badge/license-MIT-a78bfa)
+![PWA](https://img.shields.io/badge/PWA-offline-0ea5e9) ![JavaScript](https://img.shields.io/badge/JavaScript-thuần-f7df1e) ![Tests](https://img.shields.io/badge/tests-passing-34d399) ![License](https://img.shields.io/badge/license-MIT-a78bfa)
 
 <img src="docs/screenshots/1-tong-quan.jpg" width="200" alt="Tổng quan"> <img src="docs/screenshots/3-go-mon.jpg" width="200" alt="Gõ món ăn tự nhiên"> <img src="docs/screenshots/5-lo-trinh.jpg" width="200" alt="Lộ trình cân nặng"> <img src="docs/screenshots/6-ke-hoach-tap.jpg" width="200" alt="Kế hoạch tập"> <img src="docs/screenshots/2-nuoc.jpg" width="200" alt="Theo dõi nước">
 
@@ -79,5 +79,7 @@ Sau đó vào **Settings → Pages → Source: GitHub Actions**. App sẽ chạy
 ## Tác giả
 
 **Trịnh Tiến** · [github.com/trihtien6](https://github.com/trihtien6)
+
+Nguồn tham khảo ý tưởng: [docs/CREDITS.md](docs/CREDITS.md).
 
 Góp ý và báo lỗi: mở [Issues](https://github.com/trihtien6/hydrofit/issues). Phát hành theo giấy phép [MIT](LICENSE).

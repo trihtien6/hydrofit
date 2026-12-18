@@ -51,10 +51,11 @@ function boot(opts) {
   opts = opts || {};
   const listeners = {};
   const c = makeCaches();
-  const net = { online: true, hits: [] };
-  const fetch = async (req) => {
+  const net = { online: true, hits: [], inits: [] };
+  const fetch = async (req, init) => {
     const url = abs(req);
     net.hits.push(url);
+    net.inits.push(init || {});
     if (!net.online) throw new TypeError("Failed to fetch");
     const p = url.startsWith(BASE) ? new URL(url).pathname.slice(new URL(BASE).pathname.length) : null;
     if (p !== null && p in PAGES) return new Response(PAGES[p], { status: 200, headers: { "content-type": "text/html" } });
@@ -125,9 +126,10 @@ test("SW: trang lỗi 404 không được lưu vào bộ nhớ offline", async (
 test("SW: có mạng thì trang chính lấy bản mới nhất từ máy chủ", async () => {
   const sw = boot();
   await sw.lifecycle("install");
-  sw.net.hits.length = 0;
+  sw.net.hits.length = 0; sw.net.inits.length = 0;
   await sw.nav("./");
   assert.deepStrictEqual(sw.net.hits, [BASE], "trang chính phải hỏi máy chủ trước");
+  assert.strictEqual(sw.net.inits[0].cache, "no-cache", "phải bỏ qua bộ nhớ đệm HTTP để không mở bản web cũ");
 });
 
 test("SW: tệp tĩnh lấy từ bộ nhớ (chạy được khi mất mạng); tệp ngoài trang không bị chặn", async () => {

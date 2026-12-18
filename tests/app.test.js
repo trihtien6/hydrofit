@@ -269,6 +269,83 @@ test("báo thức Android: hiện nút đặt báo thức thay .ics, mở intent
   assert.match(w.__opened, /^intent:\/\/alarm\?show=1#Intent;/);
 });
 
+test("báo thức Android: bật nhắc nhở là đặt báo thức luôn, tắt thì mở danh sách báo thức", async () => {
+  const { w, $, state, ready } = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
+  await ready();
+  w.eval("openUrl = (u) => { window.__opened = u; }");
+  let asked = false;
+  w.Notification = { permission: "default", requestPermission: async () => { asked = true; return "granted"; } };
+  $("r-start").value = "08:00"; $("r-end").value = "09:00"; $("r-every").value = "60";
+  $("r-on").checked = true;
+  $("r-on").dispatchEvent(new w.Event("change"));
+  await tick();
+  assert.match(w.__opened, /^intent:\/\/alarm\?t=0800,0900&/);
+  assert.strictEqual(state().reminder.on, true);
+  assert.strictEqual(asked, false, "Android dùng báo thức, không hỏi quyền thông báo");
+  $("r-on").checked = false;
+  $("r-on").dispatchEvent(new w.Event("change"));
+  await tick();
+  assert.match(w.__opened, /alarm\?show=1/);
+  assert.strictEqual(state().reminder.on, false);
+});
+
+test("giao diện: dòng thông báo có chữ sáng trên nền tối; Dữ liệu và Về tác giả thu gọn", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  const css = [...w.document.querySelectorAll("style")].map((x) => x.textContent).join("");
+  const rule = css.match(/\.toast\{[^}]*\}/)[0];
+  assert.match(rule, /background:#0f1d33;color:#fff/);
+  assert.match(rule, /font-size:15\.5px/);
+  for (const id of ["fold-data", "fold-about"]) {
+    assert.strictEqual($(id).tagName, "DETAILS");
+    assert.strictEqual($(id).open, false, id + " phải đóng sẵn");
+  }
+  assert.ok($("fold-data").contains($("d-export")) && $("fold-data").contains($("d-wipe")));
+});
+
+test("liquid glass: thêm nước làm cốc sánh, chạm nút có giọt loang, tắt hết khi giảm chuyển động", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  const css = [...w.document.querySelectorAll("style")].map((x) => x.textContent).join("");
+  assert.match(css, /prefers-reduced-motion: reduce\)\{\s*\*,\*::before,\*::after\{animation-duration:\.001ms!important/);
+  assert.match(css, /saturate\(140%\)/);
+  assert.strictEqual(w.document.querySelectorAll(".water-fill .wave").length, 2);
+  assert.ok(w.document.querySelector(".tabbar .tab-pill"));
+  w.addWater(250);
+  assert.ok(w.document.querySelector(".glasswater").classList.contains("slosh"));
+  const btn = w.document.querySelector(".qbtn");
+  btn.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, clientX: 5, clientY: 5 }));
+  assert.strictEqual(btn.querySelectorAll(".drop").length, 1);
+  w.matchMedia = () => ({ matches: true });
+  w.document.querySelector(".glasswater").classList.remove("slosh");
+  w.addWater(250);
+  assert.ok(!w.document.querySelector(".glasswater").classList.contains("slosh"), "giảm chuyển động: không sánh");
+  btn.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true }));
+  assert.strictEqual(btn.querySelectorAll(".drop").length, 1, "giảm chuyển động: không thêm giọt");
+});
+
+test("thanh menu: giữ rồi kéo sang tab khác, thả tay là chuyển tab", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  const bar = w.document.querySelector(".tabbar");
+  const tabs = [...bar.querySelectorAll(".tab")];
+  tabs.forEach((t, i) => { t.getBoundingClientRect = () => ({ left: i * 60, width: 60, right: i * 60 + 60, top: 0, height: 50 }); });
+  bar.getBoundingClientRect = () => ({ left: 0, width: 300, right: 300, top: 0, height: 66 });
+  const ev = (type, x) => new (w.PointerEvent || w.MouseEvent)(type, { bubbles: true, cancelable: true, clientX: x, button: 0 });
+  tabs[0].dispatchEvent(ev("pointerdown", 30));
+  tabs[0].dispatchEvent(ev("pointermove", 120));
+  assert.ok(bar.classList.contains("drag"), "kéo quá 8px thì vào chế độ kéo");
+  tabs[0].dispatchEvent(ev("pointermove", 205));
+  assert.ok(tabs[3].classList.contains("hover"));
+  tabs[0].dispatchEvent(ev("pointerup", 205));
+  assert.ok($("v-food").classList.contains("on"), "thả ở Calo thì mở tab Calo");
+  assert.ok(!bar.classList.contains("drag"));
+  tabs[0].click();
+  assert.ok($("v-food").classList.contains("on"), "cú click ngay sau khi kéo không được đổi tab lần nữa");
+  const css = [...w.document.querySelectorAll("style")].map((x) => x.textContent).join("");
+  assert.match(css, /\.tabbar\{touch-action:none;user-select:none/);
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();
