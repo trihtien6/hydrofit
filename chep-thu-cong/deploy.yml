@@ -25,10 +25,27 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  deploy:
+  build:
     needs: test
     if: github.event_name != 'pull_request'
-    # Chỉ khoá phần đăng web: các lần chạy test cho PR (vd. của Dependabot) không huỷ được lần deploy đang chạy.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Gom các tệp của app (theo site-files.txt, bỏ _headers)
+        run: npm run build -- --github-pages
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Tách riêng khỏi build: GitHub cần vài giây mới thấy gói vừa tải lên, và nếu đăng lỗi
+  # thì chỉ chạy lại job này (chạy lại cả build sẽ sinh 2 gói "github-pages" và báo lỗi).
+  deploy:
+    needs: build
+    # Chỉ khoá phần đăng web: các lần chạy test cho PR (vd. của Dependabot) không huỷ được lần deploy.
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -37,15 +54,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Gom các tệp của app (theo site-files.txt)
-        run: npm run build -- --github-pages
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v5
