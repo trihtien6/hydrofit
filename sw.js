@@ -1,6 +1,6 @@
 // HydroFit service worker — cho phép mở app khi không có mạng và hiện thông báo nhắc uống nước.
 // Mỗi lần phát hành bản mới: tăng VERSION để người dùng nhận bản cập nhật.
-const VERSION = "hydrofit-v3.5.1";
+const VERSION = "hydrofit-v3.5.2";
 const SHELL = [
   "./",
   "./index.html",
@@ -35,11 +35,11 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put("./index.html", copy));
+          // Lưu đúng trang vừa mở (không ghi privacy.html / trang 404 đè lên index.html).
+          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./index.html")))
     );
     return;
   }

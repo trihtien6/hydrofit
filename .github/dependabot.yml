@@ -1,0 +1,28 @@
+# Dependabot tự mở PR khi có bản mới (mỗi tuần, gom chung một PR mỗi nhóm).
+version: 2
+updates:
+  # Các action trong .github/workflows (checkout, setup-node, deploy-pages…)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  # Thư viện chỉ dùng cho test (jsdom, fake-indexeddb) — app không có thư viện runtime
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    groups:
+      dev:
+        dependency-type: development
+    commit-message:
+      prefix: "test"

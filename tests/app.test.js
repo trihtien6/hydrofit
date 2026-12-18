@@ -370,6 +370,12 @@ test("build GitHub Pages: có 404, robots, sitemap và không có _headers", asy
   }
 });
 
+test("service worker: mở trang khác không ghi đè bản lưu của index.html", async () => {
+  const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+  assert.doesNotMatch(sw, /c\.put\("\.\/index\.html"/);
+  assert.match(sw, /if \(res\.ok\)/);
+});
+
 test("bảo mật: các trang web có CSP dạng thẻ meta, đặt trước mọi script", async () => {
   const root = path.join(__dirname, "..");
   for (const f of ["index.html", "privacy.html", "404.html"]) {
