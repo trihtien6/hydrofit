@@ -9,6 +9,7 @@ Web app theo dõi nước uống, calo nạp vào, calo đốt cháy. Giao diệ
 ## Cấu trúc
 - `index.html` — TOÀN BỘ app (HTML + CSS + JS) trong một file, không dùng framework, không cần build. Giữ nguyên dạng một file.
 - `tests/app.test.js` — smoke test chạy bằng jsdom (`node:test`).
+- `tests/sw.test.js` — chạy thật `sw.js` với bộ nhớ đệm + mạng giả (bật/tắt mạng). Sửa `sw.js` → thêm/sửa test ở đây.
 - `privacy.html` — chính sách quyền riêng tư. Đổi cách xử lý dữ liệu → cập nhật trang này.
 - `sw.js`, `manifest.webmanifest`, `icons/` — PWA. Phát hành bản mới → tăng `VERSION` trong `sw.js`.
 - `site-files.txt` + `scripts/build.js` — danh sách tệp đưa lên web; thêm tệp web mới phải thêm vào đây (và vào `SHELL` trong sw.js).
@@ -16,6 +17,7 @@ Web app theo dõi nước uống, calo nạp vào, calo đốt cháy. Giao diệ
 - Dữ liệu: ghi kép localStorage + IndexedDB, khoá `hydrofit_v2`; khi mở app, bản có `savedAt` mới hơn thắng (`restore()`).
 
 ## Lệnh
+- Cần Node ≥ 22.22.2 (jsdom 31 yêu cầu; ghi trong `engines` của package.json).
 - `npm install` — cài jsdom (chỉ cho test).
 - `npm run dev` — chạy tại http://localhost:5173
 - `npm test` — chạy test. **Luôn chạy sau mỗi thay đổi trong index.html.**
