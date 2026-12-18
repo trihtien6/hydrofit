@@ -1033,7 +1033,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.8.3"
+  version: "3.8.4"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1083,7 +1083,7 @@ const FOODS = [
   {n:"Trứng rán", u:"quả", g:0, k:100, p:6, c:0.5, f:8, a:["trung ran","trung chien","trung op la","op la"]},
   {n:"Ức gà", u:"100g", g:100, k:165, p:31, c:0, f:3.6, a:["uc ga"]},
   {n:"Thịt gà", u:"100g", g:100, k:210, p:26, c:0, f:11, a:["thit ga","dui ga","canh ga","ga"]},
-  {n:"Thịt lợn nạc", u:"100g", g:100, k:145, p:21, c:0, f:7, a:["thit lon nac","thit heo nac","thit nac","thit lon","thit heo"]},
+  {n:"Thịt lợn nạc", u:"100g", g:100, k:145, p:21, c:0, f:7, a:["thit lon nac","thit heo nac","thit nac","thit lon","thit heo","thit"]},
   {n:"Thịt ba chỉ", u:"100g", g:100, k:500, p:9, c:0, f:50, a:["thit ba chi","ba chi","thit kho"]},
   {n:"Sườn nướng", u:"100g", g:100, k:290, p:18, c:5, f:22, a:["suon nuong","suon ram","suon"]},
   {n:"Thịt bò", u:"100g", g:100, k:250, p:26, c:0, f:15, a:["thit bo","bo xao","bo"]},
@@ -1092,6 +1092,7 @@ const FOODS = [
   {n:"Tôm", u:"100g", g:100, k:100, p:20, c:1, f:1.5, a:["tom"]},
   {n:"Đậu phụ", u:"100g", g:100, k:80, p:8, c:2, f:4.5, a:["dau phu","dau hu"]},
   {n:"Đậu phụ rán", u:"100g", g:100, k:270, p:17, c:9, f:20, a:["dau ran","dau phu ran","dau chien"]},
+  {n:"Rau củ quả", u:"100g", g:100, k:35, p:2, c:7, f:0.2, a:["rau cu qua","rau cu","cu qua"]},
   {n:"Rau luộc", u:"đĩa", g:0, k:40, p:3, c:6, f:0.5, a:["rau luoc","rau xanh","rau song","rau"]},
   {n:"Rau xào", u:"đĩa", g:0, k:120, p:3, c:8, f:9, a:["rau xao","rau muong xao","cai xao"]},
   {n:"Canh rau", u:"bát", g:0, k:40, p:2, c:5, f:1, a:["canh"]},
@@ -1131,7 +1132,7 @@ const FOOD_CATS = [
   {id:"bun",  n:"Bún, phở, mì", f:["Phở bò","Phở gà","Bún bò Huế","Bún chả","Bún riêu","Hủ tiếu","Mì Quảng","Mì gói","Miến gà","Bún đậu mắm tôm","Lẩu"]},
   {id:"banh", n:"Bánh mì, bánh", f:["Bánh mì thịt","Bánh mì trứng","Bánh mì không","Bánh cuốn","Bánh xèo","Bánh bao","Gỏi cuốn","Nem rán","Bánh tráng trộn"]},
   {id:"dam",  n:"Thịt, cá, trứng", f:["Trứng luộc","Trứng rán","Ức gà","Thịt gà","Thịt lợn nạc","Thịt ba chỉ","Sườn nướng","Thịt bò","Cá hồi","Cá kho","Tôm","Đậu phụ","Đậu phụ rán"]},
-  {id:"rau",  n:"Rau, củ, quả", f:["Rau luộc","Rau xào","Canh rau","Salad","Khoai lang","Ngô luộc","Yến mạch","Táo","Chuối","Cam","Xoài","Dưa hấu"]},
+  {id:"rau",  n:"Rau, củ, quả", f:["Rau luộc","Rau củ quả","Rau xào","Canh rau","Salad","Khoai lang","Ngô luộc","Yến mạch","Táo","Chuối","Cam","Xoài","Dưa hấu"]},
   {id:"uong", n:"Đồ uống", f:["Sữa tươi","Cà phê sữa","Cà phê đen","Trà sữa","Nước ngọt","Nước mía","Sinh tố","Bia"]},
   {id:"vat",  n:"Ăn vặt, đồ nhanh", f:["Sữa chua","Bánh ngọt","Snack","Sô cô la","Lạc / hạt","Pizza","Gà rán","Hamburger","Khoai tây chiên"]}
 ];
@@ -2247,11 +2248,31 @@ function parseLine(raw){
   if(!(servings > 0) || servings > 50) servings = 1;
   return {raw:String(raw).trim(), qty:qty, servings:servings, food:food, note:note};
 }
+// Gõ liền không dấu phẩy ("lẩu 500g thịt 10 miếng gà rán"): tách ở chỗ bắt đầu một số lượng mới,
+// nhưng chỉ khi cả hai phía đều nhận ra món — để "cơm 2 bát" hay "trà sữa 1 ly" vẫn là một món
+function hasFood(str){ return !!matchFood(norm(str).replace(/\d+(?:[.,]\d+)?/g, " ").replace(/\s+/g, " ").trim()); }
+function splitRun(chunk){
+  const w = chunk.split(/\s+/), starts = [];
+  for(let i = 1; i < w.length; i++){
+    const a = norm(w[i]).replace(/[.,]/g, ""), b = norm(w[i + 1] || "");
+    if(/^\d/.test(a) || (NUM_WORDS[a] !== undefined && UNITS.indexOf(b) >= 0)) starts.push(i);
+  }
+  const out = []; let from = 0;
+  for(let k = 0; k < starts.length; k++){
+    const i = starts[k], next = k + 1 < starts.length ? starts[k + 1] : w.length;
+    const left = w.slice(from, i).join(" "), right = w.slice(i, next).join(" ");
+    if(hasFood(left) && hasFood(right)){ out.push(left); from = i; }
+  }
+  out.push(w.slice(from).join(" "));
+  return out;
+}
 function splitMeal(text){
   return String(text || "")
     .replace(/\s+(và|với|cùng|kèm|thêm)\s+/gi, ", ")
     .split(/\n|;|\+|,(?!\d)|\.(?!\d)/)
-    .map(x => x.trim()).filter(x => x.length > 1);
+    .map(x => x.trim()).filter(x => x.length > 1)
+    .reduce((all, x) => all.concat(splitRun(x)), [])
+    .filter(x => x.length > 1);
 }
 let parsed = [];
 function renderParsed(){

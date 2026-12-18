@@ -524,6 +524,21 @@ test("màn cốc lớn: hiện giờ uống gần nhất", async () => {
   assert.match($("cupfs-last").textContent, /^Lần cuối/);
 });
 
+test("gõ liền nhiều món không dấu phẩy: tách theo số lượng, không tách 'cơm 2 bát'", async () => {
+  const { w, ready } = boot();
+  await ready();
+  const split = (s) => JSON.parse(w.eval("JSON.stringify(splitMeal(" + JSON.stringify(s) + "))"));
+  const names = (s) => JSON.parse(w.eval("JSON.stringify(splitMeal(" + JSON.stringify(s) + ").map(parseLine).map(r => r.food && r.food.n))"));
+  assert.deepStrictEqual(split("lẩu 500 g thịt 10 miếng gà rán 500g rau củ quả"), ["lẩu", "500 g thịt", "10 miếng gà rán", "500g rau củ quả"]);
+  assert.deepStrictEqual(names("lẩu 500 g thịt 10 miếng gà rán 500g rau củ quả"), ["Lẩu", "Thịt lợn nạc", "Gà rán", "Rau củ quả"]);
+  assert.deepStrictEqual(split("1 bát phở bò 1 ly cà phê sữa"), ["1 bát phở bò", "1 ly cà phê sữa"]);
+  assert.deepStrictEqual(split("hai bát cơm một quả trứng"), ["hai bát cơm", "một quả trứng"]);
+  assert.deepStrictEqual(split("cơm 2 bát"), ["cơm 2 bát"]);
+  assert.deepStrictEqual(split("trà sữa 1 ly"), ["trà sữa 1 ly"]);
+  assert.deepStrictEqual(split("2 bát cơm, 1 quả trứng"), ["2 bát cơm", "1 quả trứng"]);
+  assert.strictEqual(w.eval('parseLine("500 g thịt").servings'), 5);
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();
