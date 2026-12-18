@@ -1,0 +1,8 @@
+# Các tệp được đưa lên web (mỗi dòng một tệp hoặc thư mục). Thêm tệp mới vào đây.
+index.html
+privacy.html
+sw.js
+manifest.webmanifest
+_headers
+icons
+og-image.jpg

@@ -1,0 +1,7 @@
+# Cấu hình cho Netlify (không dùng Netlify thì bỏ qua tệp này)
+[build]
+  command = "npm test && npm run build"
+  publish = "site"
+
+[build.environment]
+  NODE_VERSION = "22"

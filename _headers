@@ -1,0 +1,21 @@
+# Dùng cho Cloudflare Pages và Netlify (GitHub Pages bỏ qua tệp này).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'
+
+# Luôn kiểm tra bản mới cho trang chính và service worker
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# Icon ít khi đổi: cho phép lưu đệm 7 ngày
+/icons/*
+  Cache-Control: public, max-age=604800

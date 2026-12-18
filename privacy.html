@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1628">
+<title>HydroFit — Chính sách quyền riêng tư</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0a1628;color:#eaf3ff;font:16px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:36px 20px 60px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px}
+h2{font-size:19px;margin:30px 0 8px;color:#7dd3fc}
+p,li{color:#cfe0f5}
+.muted{color:#8ba3c7;font-size:14px}
+.box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 18px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+th{color:#8ba3c7;font-weight:600}
+a{color:#7dd3fc}
+code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Chính sách quyền riêng tư</h1>
+  <p class="muted">HydroFit · cập nhật ngày 18/12/2026</p>
+
+  <div class="box"><b>Tóm tắt:</b> mọi số liệu sức khoẻ bạn nhập (cân nặng, nước, món ăn, buổi tập) chỉ nằm trên thiết bị của bạn. HydroFit không có máy chủ lưu dữ liệu này và người làm app không thể xem được.</div>
+
+  <h2>1. Dữ liệu bạn nhập</h2>
+  <p>Hồ sơ (tên, tuổi, giới tính, cân nặng, chiều cao, mức vận động), lịch sử cân nặng, mục tiêu cân nặng, nhật ký nước, món ăn, buổi tập và cài đặt nhắc nhở được lưu trong bộ nhớ của trình duyệt trên chính thiết bị đó (localStorage và IndexedDB). App tự giữ lịch sử 90 ngày gần nhất.</p>
+  <p>Dữ liệu chỉ rời thiết bị khi <b>chính bạn</b> bấm Xuất sao lưu, Chia sẻ, hoặc tải file lịch nhắc (.ics).</p>
+  <p><b>Sao lưu tự động:</b> mỗi ngày app lưu một bản chụp dữ liệu ngay trong bộ nhớ trình duyệt (giữ 14 ngày). Nếu bạn bật "Tự sao lưu vào tệp", app chỉ ghi vào đúng một tệp do bạn chọn trên máy; app không đọc hay ghi bất kỳ tệp nào khác. Bạn tắt được bất cứ lúc nào trong Cài đặt.</p>
+
+  <h2>2. Thống kê sử dụng ẩn danh</h2>
+  <p>Nếu người phát hành bật tính năng này, app gửi các lượt đếm ẩn danh tới dịch vụ thống kê không dùng cookie (GoatCounter hoặc Cloudflare Web Analytics) để biết có bao nhiêu người dùng và tính năng nào hữu ích:</p>
+  <table>
+    <tr><th>Được gửi</th><th>Không bao giờ gửi</th></tr>
+    <tr><td>Lượt mở trang; loại trình duyệt, kích thước màn hình, quốc gia (do dịch vụ tự ghi)</td><td>Tên, tuổi, giới tính, cân nặng, chiều cao</td></tr>
+    <tr><td>Tên sự kiện, mỗi loại tối đa 1 lần/ngày: <code>mo-app</code>, <code>ghi-nuoc</code>, <code>ghi-mon-go-tu-do</code>, <code>ghi-buoi-tap</code>, <code>quay-lai-sau-7-ngay</code>…</td><td>Số ml nước, số calo, tên món ăn, nội dung bạn gõ</td></tr>
+  </table>
+  <p>Bạn có thể tắt bất cứ lúc nào trong <b>Cài đặt → Quyền riêng tư → Gửi thống kê sử dụng ẩn danh</b>.</p>
+
+  <h2>3. Thông báo nhắc uống nước</h2>
+  <p>Thông báo do chính trình duyệt trên thiết bị tạo ra, không qua máy chủ. File lịch .ics chỉ chứa giờ nhắc, không chứa dữ liệu sức khoẻ.</p>
+
+  <h2>4. Quyền của bạn</h2>
+  <ul>
+    <li><b>Xem và sửa:</b> mọi dữ liệu hiển thị trong app, sửa hồ sơ tại Cài đặt.</li>
+    <li><b>Mang đi:</b> Cài đặt → Xuất sao lưu (định dạng JSON).</li>
+    <li><b>Xoá:</b> Cài đặt → Xoá toàn bộ dữ liệu trên máy này, hoặc xoá dữ liệu trang web trong cài đặt trình duyệt.</li>
+    <li><b>Rút lại đồng ý thống kê:</b> tắt công tắc thống kê ẩn danh.</li>
+  </ul>
+
+  <h2>5. Trẻ em và lưu ý sức khoẻ</h2>
+  <p>Các con số là ước tính cho người trưởng thành khoẻ mạnh, không thay thế tư vấn của bác sĩ hay chuyên gia dinh dưỡng. Người dưới 18 tuổi nên dùng cùng phụ huynh và không tự ăn kiêng theo số liệu của app.</p>
+
+  <h2>6. Liên hệ</h2>
+  <p>Người phát hành: <b>Trịnh Tiến</b> (dự án cá nhân, phi thương mại).</p>
+  <p>Mọi câu hỏi, yêu cầu về dữ liệu hoặc báo lỗi: mở mục <b>Issues</b> tại <a href="https://github.com/trihtien6/hydrofit/issues" rel="noopener">github.com/trihtien6/hydrofit</a>.</p>
+
+  <p class="muted"><a href="./">← Quay lại HydroFit</a></p>
+</main>
+</body>
+</html>

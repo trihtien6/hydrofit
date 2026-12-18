@@ -1,0 +1,14 @@
+Hai tep nay can nam trong thu muc duoc bao ve, nen Claude khong ghi truc tiep duoc.
+Ban tu chep (copy) vao dung cho:
+
+1) deploy.yml          ->  D:\Vibe\hydrofit\.github\workflows\deploy.yml
+   (Can de GitHub tu chay test va dang app len GitHub Pages)
+
+2) claude-settings.json ->  D:\Vibe\hydrofit\.claude\settings.json
+   (Khong bat buoc: cho phep Claude Code chay "npm test" / "npm run dev" ma khong hoi lai)
+
+Cach nhanh bang PowerShell (mo trong D:\Vibe\hydrofit):
+  mkdir .github\workflows -Force; copy chep-thu-cong\deploy.yml .github\workflows\
+  mkdir .claude -Force; copy chep-thu-cong\claude-settings.json .claude\settings.json
+
+Chep xong co the xoa thu muc chep-thu-cong.
