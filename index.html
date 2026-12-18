@@ -216,6 +216,12 @@ button,input,select{font-family:inherit}
 }
 .chip:active{transform:scale(.94)}
 .chip.sel{background:rgba(251,146,60,.28);border-color:rgba(251,146,60,.6)}
+.fcats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-top:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fcats::-webkit-scrollbar{display:none}
+.fcats button{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--gborder);background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fcats button.sel{background:var(--water);border-color:var(--water);color:#fff}
+html[data-theme="dark"] .fcats button.sel{color:#0a1628}
+.fcats[hidden]{display:none!important}
 /* ---- tabbar ---- */
 .tabbar{
   position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-b));z-index:20;
@@ -585,6 +591,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
       <div class="field">
         <label for="food-search">Hoặc chọn từ danh sách</label>
         <input class="search" type="search" id="food-search" placeholder="Tìm món (gõ không dấu cũng được)…" autocomplete="off">
+        <div class="fcats" id="food-cats" role="tablist" aria-label="Nhóm món"></div>
         <div class="chips" id="food-chips"></div>
       </div>
       <div class="field">
@@ -674,6 +681,8 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         </select>
       </div>
       <button class="btn ghost" id="r-save" style="margin-bottom:10px">Lưu cài đặt nhắc</button>
+      <button class="btn" id="r-alarm" hidden style="margin-bottom:10px">⏰ Đặt báo thức trên điện thoại</button>
+      <button class="btn ghost" id="r-alarm-show" hidden>Mở danh sách báo thức của máy</button>
       <button class="btn ghost" id="r-ics">Thêm lịch nhắc vào Lịch điện thoại (.ics)</button>
       <div class="hint" id="r-info">Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch.</div>
     </div>
@@ -797,7 +806,9 @@ const CONFIG = {
   analytics: { provider: "", code: "" },
   // Thông tin tác giả hiện trong app (mục Về tác giả, dòng ghi công ở Tổng quan)
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
-  version: "3.5.2"
+  // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
+  android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
+  version: "3.6.0"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -887,6 +898,20 @@ const FOODS = [
   {n:"Khoai tây chiên", u:"phần", g:0, k:365, p:4, c:48, f:17, a:["khoai tay chien","khoai chien"]},
   {n:"Lẩu", u:"suất", g:0, k:600, p:35, c:40, f:30, a:["lau"]}
 ];
+
+/* Nhóm món trong danh sách chọn. Mỗi món trong FOODS thuộc đúng 1 nhóm (có test kiểm tra). */
+const FOOD_CATS = [
+  {id:"hay",  n:"Hay dùng"},
+  {id:"com",  n:"Cơm, cháo, xôi", f:["Cơm trắng","Cơm tấm sườn","Cơm rang","Cơm gà","Xôi","Cháo"]},
+  {id:"bun",  n:"Bún, phở, mì", f:["Phở bò","Phở gà","Bún bò Huế","Bún chả","Bún riêu","Hủ tiếu","Mì Quảng","Mì gói","Miến gà","Bún đậu mắm tôm","Lẩu"]},
+  {id:"banh", n:"Bánh mì, bánh", f:["Bánh mì thịt","Bánh mì trứng","Bánh mì không","Bánh cuốn","Bánh xèo","Bánh bao","Gỏi cuốn","Nem rán","Bánh tráng trộn"]},
+  {id:"dam",  n:"Thịt, cá, trứng", f:["Trứng luộc","Trứng rán","Ức gà","Thịt gà","Thịt lợn nạc","Thịt ba chỉ","Sườn nướng","Thịt bò","Cá hồi","Cá kho","Tôm","Đậu phụ","Đậu phụ rán"]},
+  {id:"rau",  n:"Rau, củ, quả", f:["Rau luộc","Rau xào","Canh rau","Salad","Khoai lang","Ngô luộc","Yến mạch","Táo","Chuối","Cam","Xoài","Dưa hấu"]},
+  {id:"uong", n:"Đồ uống", f:["Sữa tươi","Cà phê sữa","Cà phê đen","Trà sữa","Nước ngọt","Nước mía","Sinh tố","Bia"]},
+  {id:"vat",  n:"Ăn vặt, đồ nhanh", f:["Sữa chua","Bánh ngọt","Snack","Sô cô la","Lạc / hạt","Pizza","Gà rán","Hamburger","Khoai tây chiên"]}
+];
+// Gợi ý cho nhóm "Hay dùng" khi chưa ghi món nào
+const FOOD_STARTERS = ["Cơm trắng","Phở bò","Bánh mì thịt","Trứng luộc","Rau luộc","Cà phê sữa"];
 
 const ACTS = [
   {n:"Đi bộ (4km/h)", met:3.5}, {n:"Chạy bộ (8km/h)", met:8.3},
@@ -1300,11 +1325,33 @@ function buildSelects(){
   renderChips();
   pickFood(selFood);
 }
+let foodCat = "hay";
+// Món hay dùng: món tự thêm (★) + món trong bảng được ghi nhiều nhất (theo lịch sử), tối đa 10
+function frequentFoods(list){
+  const count = {};
+  S.food.forEach(x => { const n = String(x.name || ""); count[n] = (count[n] || 0) + 1; });
+  const used = i => { const lb = foodLabel(list[i]); let c = 0; for(const k in count) if(k.indexOf(lb) === 0 || k.indexOf(list[i].n) === 0) c += count[k]; return c; };
+  const custom = [], table = [];
+  list.forEach((f, i) => { if(f.custom) custom.push(i); else { const u = used(i); if(u) table.push([i, u]); } });
+  table.sort((a, b) => b[1] - a[1]);
+  const out = custom.slice(0, 4).concat(table.map(x => x[0]));
+  for(const n of FOOD_STARTERS){ if(out.length >= 6) break; const i = list.findIndex(f => !f.custom && f.n === n); if(i >= 0 && out.indexOf(i) < 0) out.push(i); }
+  return out.slice(0, 10);
+}
+function renderFoodCats(){
+  $("food-cats").innerHTML = FOOD_CATS.map(c => '<button type="button" role="tab" data-cat="'+c.id+'" aria-selected="'+(c.id === foodCat)+'"'
+    + (c.id === foodCat ? ' class="sel"' : '') + '>' + esc(c.n) + '</button>').join("");
+}
 function renderChips(){
   const q = norm($("food-search").value);
   const list = allFoods();
-  const html = list.map((f, i) => {
-    if(q && norm(f.n).indexOf(q) < 0 && !(f.a || []).some(a => a.indexOf(q) >= 0)) return "";
+  let idx;
+  if(q) idx = list.map((f, i) => i).filter(i => norm(list[i].n).indexOf(q) >= 0 || (list[i].a || []).some(a => a.indexOf(q) >= 0));
+  else if(foodCat === "hay") idx = frequentFoods(list);
+  else { const cat = FOOD_CATS.find(c => c.id === foodCat) || FOOD_CATS[1]; idx = list.map((f, i) => i).filter(i => !list[i].custom && cat.f.indexOf(list[i].n) >= 0); }
+  $("food-cats").hidden = !!q;
+  if(!q) renderFoodCats();
+  const html = idx.map(i => { const f = list[i];
     return '<button type="button" class="chip'+(i === selFood ? " sel" : "")+'" data-food="'+i+'" aria-pressed="'+(i === selFood)+'">'
       + (f.custom ? "★ " : "") + esc(foodLabel(f))+'</button>';
   }).join("");
@@ -1382,6 +1429,13 @@ $("food-chips").addEventListener("click", e => {
   if(c) pickFood(+c.dataset.food);
 });
 $("food-search").addEventListener("input", renderChips);
+$("food-cats").addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]");
+  if(!b) return;
+  foodCat = b.dataset.cat; renderChips();
+  const sel = $("food-cats").querySelector(".sel");
+  if(sel && sel.scrollIntoView) sel.scrollIntoView({block:"nearest", inline:"nearest"});
+});
 $("food-qty").addEventListener("input", updateFoodPreview);
 $("food-kcal").addEventListener("input", updateFoodPreview);
 $("food-add").addEventListener("click", () => {
@@ -1765,8 +1819,27 @@ function renderReminder(){
   let perm = "";
   if(!("Notification" in window)) perm = " Trình duyệt này không hỗ trợ thông báo — app sẽ nhắc bằng dòng báo khi đang mở.";
   else if(Notification.permission === "denied") perm = " Bạn đã chặn thông báo cho trang này; hãy bật lại trong cài đặt trình duyệt.";
-  $("r-info").textContent = "Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch." + perm;
+  const android = isAndroid();
+  $("r-alarm").hidden = !android; $("r-alarm-show").hidden = !android; $("r-ics").hidden = android;
+  $("r-info").textContent = (android
+    ? "Thông báo trong app chỉ hiện khi app đang mở. Muốn được nhắc cả khi đã đóng app, bấm “Đặt báo thức trên điện thoại”: app HydroFit sẽ tự đặt báo thức lặp lại hằng ngày trong ứng dụng Đồng hồ (" + reminderTimes().length + " báo thức)."
+    : "Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch.") + perm;
 }
+/* Báo thức Android: trang web mở intent:// tới AlarmActivity của app HydroFit (android/).
+   Máy chưa có app hoặc app bản cũ → Chrome mở trang tải app (browser_fallback_url). */
+const isAndroid = () => /Android/i.test(navigator.userAgent || "");
+function reminderTimes(){
+  const r = S.reminder, pad = n => String(n).padStart(2, "0"), out = [];
+  for(let m = hmToMin(r.start); m <= hmToMin(r.end); m += r.every) out.push(pad(Math.floor(m/60)) + pad(m % 60));
+  return out;
+}
+function alarmIntentUrl(show){
+  const a = CONFIG.android;
+  const q = show ? "show=1" : "t=" + reminderTimes().join(",") + "&l=" + encodeURIComponent("HydroFit: uống nước 💧");
+  return "intent://alarm?" + q + "#Intent;scheme=hydrofit;package=" + a.pkg
+    + ";S.browser_fallback_url=" + encodeURIComponent(a.download) + ";end";
+}
+let openUrl = (u) => { location.href = u; };
 function readReminderForm(){
   const r = S.reminder;
   r.start = $("r-start").value || r.start; r.end = $("r-end").value || r.end;
@@ -1790,6 +1863,15 @@ $("r-on").addEventListener("change", async () => {
   } else commit("Đã tắt nhắc uống nước");
 });
 $("r-save").addEventListener("click", () => { if(readReminderForm()) commit("Đã lưu cài đặt nhắc"); });
+$("r-alarm").addEventListener("click", () => {
+  if(!readReminderForm()) return;
+  const n = reminderTimes().length;
+  if(n > 30){ toast("Tối đa 30 báo thức — hãy chọn khoảng nhắc dài hơn"); return; }
+  commit("Đang mở app để đặt " + n + " báo thức…");
+  track("dat-bao-thuc");
+  openUrl(alarmIntentUrl(false));
+});
+$("r-alarm-show").addEventListener("click", () => openUrl(alarmIntentUrl(true)));
 function notify(title, body){
   const opts = {body:body, icon:"icons/icon-192.png", badge:"icons/icon-192.png", tag:"hydrofit-water", renotify:true};
   try{

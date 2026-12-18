@@ -7,6 +7,16 @@ giống hệt bản web; sửa `index.html` rồi đăng web là app tự có b�
 Chỉ build lại APK khi đổi tên, biểu tượng, màu thanh điều hướng, quyền… (tăng `appVersionCode` trong
 `android/twa-manifest.json` và `versionCode` trong `android/app/build.gradle`).
 
+## Đặt báo thức (AlarmActivity)
+`android/app/src/main/java/.../AlarmActivity.java` — code viết tay, **không phải** do Bubblewrap tạo:
+đừng tạo lại thư mục `android/` bằng Bubblewrap (sẽ mất tệp này và các dòng thêm trong `AndroidManifest.xml`).
+
+- Trang web (nút "Đặt báo thức trên điện thoại", chỉ hiện trên Android) mở
+  `intent://alarm?t=0800,0900,...&l=...#Intent;scheme=hydrofit;package=io.github.trihtien6.hydrofit;S.browser_fallback_url=...;end`.
+- App hỏi xác nhận, rồi gọi `AlarmClock.ACTION_SET_ALARM` (lặp hằng ngày, `SKIP_UI`) lần lượt cho từng giờ, xong mở danh sách báo thức.
+- Máy chưa cài app hoặc app bản cũ (chưa có AlarmActivity) → Chrome mở trang tải bản mới (GitHub Releases).
+- Tối đa 30 báo thức; đặt lại sẽ tạo thêm bản trùng → xoá bản cũ trong Đồng hồ trước (tên "HydroFit: uống nước 💧").
+
 ## Công cụ trên máy
 - Android SDK: `D:\Android\Sdk` (platforms;android-36, build-tools;35.0.0). Đường dẫn ghi trong `android/local.properties` (không đưa lên git).
 - Java: JDK 23 (Gradle 8.11.1 chạy được).

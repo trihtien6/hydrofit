@@ -24,6 +24,9 @@
 
     
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <!-- Đặt báo thức uống nước trong ứng dụng Đồng hồ (AlarmActivity) -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     
 
     
@@ -75,6 +78,21 @@
                 </intent-filter>
             </activity>
         
+
+        <!-- Trang web mở intent://alarm?t=0800,0900&l=...#Intent;scheme=hydrofit;package=...;end
+             để đặt báo thức. Luôn hỏi xác nhận trước khi đặt (trang nào cũng mở được đường dẫn này). -->
+        <activity android:name="AlarmActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="hydrofit" android:host="alarm"/>
+            </intent-filter>
+        </activity>
 
         <activity android:name="LauncherActivity"
             android:alwaysRetainTaskState="true"

@@ -23,6 +23,7 @@ function boot(storage, opts) {
       win.URL.createObjectURL = () => "blob:test";
       win.URL.revokeObjectURL = () => {};
       if (opts.idb) win.indexedDB = opts.idb;
+      if (opts.ua) Object.defineProperty(win.navigator, "userAgent", { value: opts.ua });
       for (const [k, v] of Object.entries(storage || {})) win.localStorage.setItem(k, v);
     },
   });
@@ -218,6 +219,68 @@ test("nhắc uống nước: lưu cài đặt và tạo file lịch .ics", async
   const ics = w.eval("buildIcs()");
   assert.strictEqual((ics.match(/BEGIN:VEVENT/g) || []).length, 3); // 8h, 9h, 10h
   assert.match(ics, /RRULE:FREQ=DAILY/);
+});
+
+test("danh sách món: mỗi món thuộc đúng 1 nhóm, mặc định chỉ hiện nhóm Hay dùng gọn", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  const foods = w.eval("FOODS.map(f => f.n)"), cats = w.eval("FOOD_CATS.filter(c => c.f)");
+  for (const n of foods) assert.strictEqual(cats.filter((c) => c.f.includes(n)).length, 1, n);
+  for (const c of cats) for (const n of c.f) assert.ok(foods.includes(n), "nhóm " + c.id + " có món lạ: " + n);
+  const chips = () => [...w.document.querySelectorAll("#food-chips .chip")].map((c) => c.textContent);
+  assert.ok(chips().length >= 4 && chips().length <= 10, "Hay dùng: " + chips().length);
+  assert.strictEqual($("food-cats").hidden, false);
+  w.document.querySelector('#food-cats [data-cat="uong"]').click();
+  assert.ok(chips().includes("Trà sữa (ly)"));
+  assert.ok(!chips().some((t) => t.startsWith("Phở")));
+  assert.strictEqual(w.document.querySelector("#food-cats .sel").dataset.cat, "uong");
+  // Gõ tìm: tìm trong mọi nhóm, ẩn thanh nhóm
+  $("food-search").value = "pho";
+  $("food-search").dispatchEvent(new w.Event("input"));
+  assert.strictEqual($("food-cats").hidden, true);
+  assert.ok(chips().some((t) => t.startsWith("Phở bò")));
+});
+
+test("danh sách món: món vừa ghi lên đầu nhóm Hay dùng", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  w.document.querySelector('#food-cats [data-cat="dam"]').click();
+  [...w.document.querySelectorAll("#food-chips .chip")].find((c) => c.textContent.startsWith("Cá hồi")).click();
+  $("food-add").click();
+  w.document.querySelector('#food-cats [data-cat="hay"]').click();
+  assert.match(w.document.querySelector("#food-chips .chip").textContent, /^Cá hồi/);
+});
+
+test("báo thức Android: hiện nút đặt báo thức thay .ics, mở intent tới app với đúng giờ", async () => {
+  const { w, $, ready } = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140 Mobile" });
+  await ready();
+  w.eval("openUrl = (u) => { window.__opened = u; }");
+  $("r-start").value = "08:00"; $("r-end").value = "10:00"; $("r-every").value = "60";
+  w.eval("renderReminder()");
+  assert.strictEqual($("r-alarm").hidden, false);
+  assert.strictEqual($("r-ics").hidden, true);
+  $("r-start").value = "08:00"; $("r-end").value = "10:00"; $("r-every").value = "60";
+  $("r-alarm").click();
+  const u = w.__opened;
+  assert.match(u, /^intent:\/\/alarm\?t=0800,0900,1000&l=/);
+  assert.match(u, /#Intent;scheme=hydrofit;package=io\.github\.trihtien6\.hydrofit;/);
+  assert.match(u, /S\.browser_fallback_url=https%3A%2F%2Fgithub\.com%2Ftrihtien6%2Fhydrofit%2Freleases%2Flatest;end$/);
+  $("r-alarm-show").click();
+  assert.match(w.__opened, /^intent:\/\/alarm\?show=1#Intent;/);
+});
+
+test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
+  const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
+  await a.ready();
+  a.w.eval("openUrl = (u) => { window.__opened = u; }");
+  a.$("r-start").value = "00:30"; a.$("r-end").value = "23:30"; a.$("r-every").value = "45";
+  a.$("r-alarm").click();
+  assert.strictEqual(a.w.__opened, undefined);
+  assert.match(a.$("toast-msg").textContent, /Tối đa 30/);
+  const b = boot();
+  await b.ready();
+  assert.strictEqual(b.$("r-alarm").hidden, true);
+  assert.strictEqual(b.$("r-ics").hidden, false);
 });
 
 test("nhắc nhở từ chối khung giờ ngược", async () => {

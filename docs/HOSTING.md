@@ -61,7 +61,7 @@ Thống kê chỉ chạy trên `https` (không chạy ở localhost hay khi mở
 | `quay-lai-ngay-1` | Quay lại vào ngày thứ 2 |
 | `quay-lai-sau-7-ngay` | Vẫn dùng sau 7 ngày, dùng để tính tỉ lệ giữ chân |
 | `quay-lai-sau-30-ngay` | Vẫn dùng sau 30 ngày |
-| `ghi-nuoc`, `ghi-mon-go-tu-do`, `ghi-mon-danh-sach`, `ghi-buoi-tap` | Tính năng được dùng (tối đa 1 lần/người/ngày) |
+| `ghi-nuoc`, `ghi-mon-go-tu-do`, `ghi-mon-danh-sach`, `ghi-buoi-tap`, `dat-bao-thuc` | Tính năng được dùng (tối đa 1 lần/người/ngày) |
 | `cai-app`, `mo-tu-app-da-cai` | Cài lên màn hình chính |
 
 **Tỉ lệ giữ chân 7 ngày ≈ `quay-lai-sau-7-ngay` ÷ `hoan-tat-man-hinh-chao`** (so cùng nhóm người đăng ký từ 7 ngày trước trở lên).
