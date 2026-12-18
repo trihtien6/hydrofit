@@ -539,6 +539,17 @@ test("gõ liền nhiều món không dấu phẩy: tách theo số lượng, kh�
   assert.strictEqual(w.eval('parseLine("500 g thịt").servings'), 5);
 });
 
+test("thêm món tay: tổng calo hiện trên nút, không còn dòng '= … kcal' thừa", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  assert.strictEqual($("food-preview"), null);
+  $("food-qty").value = "2"; $("food-kcal").value = "130";
+  w.updateFoodPreview();
+  assert.strictEqual($("food-add").textContent, "Thêm món · 260 kcal");
+  $("food-kcal").value = "0"; w.updateFoodPreview();
+  assert.strictEqual($("food-add").textContent, "Thêm món");
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();
