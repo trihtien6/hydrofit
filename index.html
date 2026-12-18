@@ -415,6 +415,9 @@ html[data-theme="light"] .cupfs{background:rgba(231,243,255,.78)}
 .cupfs-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:56px;height:36px;border-radius:18px;
   border:1px solid var(--gborder);background:var(--glass-2);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
 .cupfs-note{font-size:17px;font-weight:700;text-align:center;min-height:24px}
+.cupfs-undo{border:1px solid var(--gborder);background:var(--glass-2);color:var(--text);font:inherit;font-size:14px;font-weight:700;
+  padding:9px 16px;border-radius:14px;cursor:pointer;margin-top:-10px}
+.cupfs-undo:active{transform:scale(.96)}
 .cupfs-add{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,400px)}
 .cupfs-add .qbtn{padding:16px 4px;font-size:15px}
 .cupfs:not(.out) .cupfs-x,.cupfs:not(.out) .cupfs-note,.cupfs:not(.out) .cupfs-add{animation:glassRise .45s cubic-bezier(.32,.72,0,1) .14s both}
@@ -1003,6 +1006,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
   <button type="button" class="cupfs-x" id="cupfs-x" aria-label="Thu nhỏ cốc nước"><span aria-hidden="true">⌄</span></button>
   <div class="cupfs-slot" id="cupfs-slot"></div>
   <div class="cupfs-note" id="cupfs-note"></div>
+  <button type="button" class="cupfs-undo" id="cupfs-undo" hidden>↶ Bỏ lần vừa thêm</button>
   <div class="cupfs-add">
     <button type="button" class="qbtn" data-fs-ml="150" aria-label="Thêm 150 ml">+150</button>
     <button type="button" class="qbtn" data-fs-ml="250" aria-label="Thêm 250 ml">+250</button>
@@ -1027,7 +1031,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.8.1"
+  version: "3.8.2"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1798,6 +1802,7 @@ function openCup(){
   const fs = $("cupfs"), cup = $("cup");
   if(!fs.hidden) return;
   closeQmenu();
+  cupAdds = []; $("cupfs-undo").hidden = true;
   const r0 = cup.getBoundingClientRect();
   cupPh = document.createElement("div"); cupPh.className = "cup-ph"; cupPh.setAttribute("aria-hidden", "true");
   cup.parentNode.insertBefore(cupPh, cup);
@@ -1826,9 +1831,22 @@ function closeCup(){
 $("cup").addEventListener("click", () => { if($("cupfs").hidden) openCup(); });
 $("cup").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && $("cupfs").hidden){ e.preventDefault(); openCup(); } });
 $("cupfs-x").addEventListener("click", closeCup);
+// Nút "Bỏ lần vừa thêm" ngay trong màn lớn (toast dễ bị ngón tay che); bỏ lần lượt từ lần mới nhất
+let cupAdds = [];
+$("cupfs-undo").addEventListener("click", () => {
+  const id = cupAdds.pop();
+  const it = id && removeById("water", id);
+  if(it) toast("Đã bỏ " + fmtNum(it.ml) + " ml");
+  $("cupfs-undo").hidden = !cupAdds.length;
+});
 $("cupfs").addEventListener("click", e => {
   const b = e.target.closest("[data-fs-ml]");
-  if(b){ addWater(b.dataset.fsMl); return; }
+  if(b){
+    const n = S.water.length;
+    addWater(b.dataset.fsMl);
+    if(S.water.length > n){ cupAdds.push(S.water[S.water.length - 1].id); $("cupfs-undo").hidden = false; }
+    return;
+  }
   if(e.target.id === "cupfs") closeCup();
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("cupfs").hidden) closeCup(); });
@@ -1862,21 +1880,54 @@ function swipeTab(dir){
   return true;
 }
 (function(){
+  // Nội dung chạy theo ngón tay; thả tay đủ xa (hoặc hất nhanh) mới sang tab, không thì bật về chỗ cũ
   let st = null;
   const app = document.querySelector(".app");
+  const curView = () => document.querySelector(".view.on");
+  const hasNext = dir => { const v = curView(), i = TAB_ORDER.indexOf(v ? v.id.slice(2) : "home") + dir; return i >= 0 && i < TAB_ORDER.length; };
+  function paint(dx){
+    const v = curView(); if(!v || reduceMotion()) return;
+    const edge = !hasNext(dx < 0 ? 1 : -1);
+    const x = edge ? dx * 0.25 : dx * 0.85;          // hết tab thì kéo nặng tay (dây thun)
+    v.style.transition = "none";
+    v.style.transform = "translateX(" + x + "px)";
+    v.style.opacity = String(Math.max(0.35, 1 - Math.abs(x) / 520));
+  }
+  function release(back){
+    const v = curView(); if(!v) return;
+    if(back && v.style.transform && !reduceMotion()){
+      v.style.transition = "transform .35s cubic-bezier(.32,.72,0,1), opacity .35s ease";
+      requestAnimationFrame(() => { v.style.transform = ""; v.style.opacity = ""; });
+      setTimeout(() => { v.style.transition = ""; }, 380);
+    } else { v.style.transition = ""; v.style.transform = ""; v.style.opacity = ""; }
+  }
   app.addEventListener("pointerdown", e => {
     st = null;
     if(e.pointerType === "mouse" || !e.isPrimary) return;
     const t = e.target;
     if(t.closest("input,textarea,select,.tabbar,.qmenu,[contenteditable]") || hScrollable(t)) return;
-    st = {x:e.clientX, y:e.clientY, t:Date.now()};
+    st = {x:e.clientX, y:e.clientY, t:Date.now(), lock:null, vx:0, lx:e.clientX, lt:Date.now()};
   });
-  app.addEventListener("pointercancel", () => { st = null; });
+  app.addEventListener("pointermove", e => {
+    if(!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if(st.lock == null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) st.lock = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y";
+    if(st.lock === "y"){ st = null; return; }
+    if(st.lock === "x"){
+      const now = Date.now();
+      if(now > st.lt){ st.vx = (e.clientX - st.lx) / (now - st.lt); st.lx = e.clientX; st.lt = now; }
+      paint(dx);
+    }
+  });
+  app.addEventListener("pointercancel", () => { if(st && st.lock === "x") release(true); st = null; });
   app.addEventListener("pointerup", e => {
     if(!st) return;
-    const dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y, s = st;
     st = null;
-    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2 && dt < 800) swipeTab(dx < 0 ? 1 : -1);
+    const flick = Math.abs(s.vx) > 0.5 && Math.abs(dx) > 30;
+    const go = Math.abs(dx) > Math.abs(dy) * 2 && (Math.abs(dx) > 70 || flick);
+    if(go && hasNext(dx < 0 ? 1 : -1)){ release(false); swipeTab(dx < 0 ? 1 : -1); }
+    else release(true);
   });
 })();
 function sloshCup(){

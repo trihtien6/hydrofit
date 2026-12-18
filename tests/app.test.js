@@ -456,6 +456,10 @@ test("cốc nước: bấm là phóng to toàn màn hình, thêm nước ngay tr
   w.document.querySelector('#cupfs [data-fs-ml="250"]').click();
   assert.strictEqual(state().water.length, n + 1);
   assert.match($("cupfs-note").textContent, /Còn thiếu|Đã đủ/);
+  assert.strictEqual($("cupfs-undo").hidden, false, "có nút bỏ lần vừa thêm");
+  $("cupfs-undo").click();
+  assert.strictEqual(state().water.length, n, "bỏ đúng lần vừa thêm");
+  assert.strictEqual($("cupfs-undo").hidden, true);
   w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
   assert.strictEqual($("cupfs").hidden, true);
   assert.strictEqual(cup.parentNode, home, "cốc về đúng chỗ cũ");
@@ -478,6 +482,8 @@ test("vuốt ngang: sang tab bên cạnh, không vuốt từ ô nhập hay hàng
   assert.ok($("v-water").classList.contains("on"), "vuốt trong ô nhập không đổi tab");
   ev("pointerdown", 300, 400, box); ev("pointerup", 200, 600, box);
   assert.ok($("v-water").classList.contains("on"), "vuốt chéo/dọc không đổi tab");
+  ev("pointerdown", 300, 400, box); ev("pointermove", 288, 401, box); ev("pointermove", 278, 402, box); ev("pointerup", 280, 402, box);
+  assert.ok($("v-water").classList.contains("on"), "kéo ngắn rồi thả: bật về, không đổi tab");
 });
 
 test("dòng tác giả nằm cuối Cài đặt, bấm tên mở phần Về tác giả", async () => {

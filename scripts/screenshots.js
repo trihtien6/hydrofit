@@ -3,6 +3,7 @@
 // Cần Chrome hoặc Edge trên máy (đặt biến CHROME=đường_dẫn nếu không tìm thấy). Không cần thư viện:
 // script tự mở một máy chủ tĩnh, điều khiển Chrome chạy ngầm qua DevTools Protocol (WebSocket có sẵn trong Node ≥ 22),
 // nạp dữ liệu mẫu 7 ngày bằng chính hàm demoData() của app rồi chụp từng màn.
+// Ảnh được kiểm tra (đúng kích thước, không trống, không lỗi JS) trước khi ghi; có ảnh hỏng thì không ghi tệp nào.
 // Ảnh chụp ở chế độ "giảm chuyển động" để không bắt giữa chừng hiệu ứng.
 const fs = require("node:fs");
 const os = require("node:os");
@@ -67,17 +68,22 @@ async function main(){
     const page = list.find((t) => t.type === "page");
     const c = await cdp(page.webSocketDebuggerUrl);
     await c.send("Page.enable"); await c.send("Runtime.enable");
+    // lỗi JS trong trang = ảnh không đáng tin
+    const pageErrors = () => c.events.filter((d) => d.method === "Runtime.exceptionThrown")
+      .map((d) => d.params.exceptionDetails.exception ? d.params.exceptionDetails.exception.description : d.params.exceptionDetails.text);
     const js = async (expr) => {
       const r = await c.send("Runtime.evaluate", {expression: "(async () => { " + expr + " })()", awaitPromise: true, returnByValue: true});
       if(r.exceptionDetails) throw new Error(r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text);
       return r.result.value;
     };
-    const size = (w, h, mobile) => c.send("Emulation.setDeviceMetricsOverride", {width:w, height:h, deviceScaleFactor:1, mobile});
+    const lastSize = {w:0, h:0};
+    const size = (w, h, mobile) => { lastSize.w = w; lastSize.h = h; return c.send("Emulation.setDeviceMetricsOverride", {width:w, height:h, deviceScaleFactor:1, mobile}); };
+    // Ảnh chụp xong giữ trong bộ nhớ; chỉ ghi ra đĩa khi tất cả đều qua kiểm tra (ảnh hỏng không đè ảnh tốt)
+    const shots = [];
     const shot = async (file, quality = 86) => {
       await sleep(350);
       const r = await c.send("Page.captureScreenshot", {format:"jpeg", quality});
-      fs.writeFileSync(file, Buffer.from(r.data, "base64"));
-      console.log("  ✓ " + path.relative(root, file));
+      shots.push({file, data: r.data, w: lastSize.w, h: lastSize.h});
     };
     const open = async (url) => { await c.send("Page.navigate", {url}); await sleep(1500); };
 
@@ -128,7 +134,42 @@ async function main(){
     await c.send("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion", value:"reduce"}]});
     await size(1200, 630, false);
     await open("http://127.0.0.1:" + PORT + "/scripts/og.html");
+    // dùng ảnh vừa chụp (chưa ghi ra đĩa) cho 2 điện thoại trong khung
+    const byName = (n) => shots.find((x) => path.basename(x.file) === n).data;
+    await js(`const im = document.querySelectorAll(".phone img");
+      im[0].src = "data:image/jpeg;base64,${byName("1-tong-quan.jpg")}";
+      im[1].src = "data:image/jpeg;base64,${byName("8-coc-nuoc.jpg")}";
+      await Promise.all([...im].map((i) => i.decode()));`);
     await shot(path.join(root, "og-image.jpg"), 90);
+
+    // Kiểm tra từng ảnh trong chính Chrome: đúng kích thước, không trống một màu, đủ chi tiết
+    console.log("Kiểm tra ảnh:");
+    const errs = pageErrors();
+    if(errs.length) throw new Error("Trang báo lỗi JS khi chụp:\n" + errs.join("\n"));
+    await open("about:blank");
+    const bad = [];
+    for(const sh of shots){
+      const st = await js(`
+        const img = new Image(); img.src = "data:image/jpeg;base64,${sh.data}"; await img.decode();
+        const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+        const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0, sum = 0, sq = 0, edges = 0, prev = 0;
+        for(let i = 0; i < d.length; i += 4 * 7){ const l = 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2]; sum += l; sq += l*l; n++; if(Math.abs(l - prev) > 24) edges++; prev = l; }
+        const mean = sum / n;
+        return {w: img.width, h: img.height, sd: Math.sqrt(Math.max(0, sq / n - mean * mean)), edges: edges / n};`);
+      const name = path.relative(root, sh.file);
+      const why = [];
+      if(st.w !== sh.w || st.h !== sh.h) why.push("kích thước " + st.w + "×" + st.h + ", cần " + sh.w + "×" + sh.h);
+      if(st.sd < 12) why.push("gần như một màu (độ lệch " + st.sd.toFixed(1) + ")");
+      if(st.edges < 0.01) why.push("quá ít chi tiết (" + (st.edges * 100).toFixed(2) + "% điểm có nét)");
+      if(Buffer.byteLength(sh.data, "base64") < 12000) why.push("tệp quá nhỏ");
+      if(why.length) bad.push(name + ": " + why.join("; "));
+      else console.log("  ✓ " + name + "  (" + st.w + "×" + st.h + ", độ lệch " + st.sd.toFixed(0) + ")");
+    }
+    if(bad.length) throw new Error("Ảnh hỏng, không ghi tệp nào:\n  ✗ " + bad.join("\n  ✗ "));
+    for(const sh of shots) fs.writeFileSync(sh.file, Buffer.from(sh.data, "base64"));
+    console.log("Đã ghi " + shots.length + " ảnh.");
     c.close();
   } finally {
     chrome.kill(); srv.close();
