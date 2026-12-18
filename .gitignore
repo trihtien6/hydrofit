@@ -3,3 +3,4 @@ site/
 
 # APK Android tạo bởi android/build-release.ps1
 /hydrofit.apk
+/hydrofit.apk.idsig
