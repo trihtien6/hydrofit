@@ -411,6 +411,37 @@ test("thông báo có thể đổi nhãn nút (dùng cho \"Tải lại\" khi có
   assert.strictEqual($("toast-undo").textContent, "Hoàn tác");
 });
 
+test("gọn: menu chỉ biểu tượng (tên vẫn đọc được), tiêu đề lớn theo tab, menu nhanh ở ảnh đại diện", async () => {
+  const { w, $, state, ready } = boot();
+  await ready();
+  const tabs = [...w.document.querySelectorAll(".tabbar .tab")];
+  assert.deepStrictEqual(tabs.map((x) => x.querySelector(".tl").textContent), ["Tổng quan", "Nước", "Kế hoạch", "Calo", "Cài đặt"]);
+  assert.ok(tabs.every((x) => x.querySelector(".tl")), "chữ của tab chỉ ẩn khỏi mắt, trình đọc màn hình vẫn đọc");
+  w.showView("food");
+  assert.strictEqual($("ptitle").textContent, "Calo");
+  w.showView("home");
+  assert.strictEqual($("ptitle").textContent, "Hôm nay");
+  $("ava").click();
+  assert.strictEqual($("qmenu").hidden, false);
+  assert.strictEqual($("ava").getAttribute("aria-expanded"), "true");
+  const before = state().ui.theme;
+  w.document.querySelector('#qmenu [data-q="theme"]').click();
+  assert.notStrictEqual(state().ui.theme, before, "menu nhanh đổi sáng/tối");
+  assert.strictEqual($("q-theme").textContent, state().ui.theme === "dark" ? "Giao diện sáng" : "Giao diện tối");
+  $("ava").click();
+  w.document.querySelector('#qmenu [data-q="set"]').click();
+  assert.ok($("v-set").classList.contains("on"));
+});
+
+test("gọn: cảnh báo dừng tập luôn hiện, lời khuyên khác gói lại", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  const tips = $("pl-tips");
+  const warn = [...tips.children].find((li) => /Dừng tập/.test(li.textContent));
+  assert.ok(warn && !warn.closest("details"), "cảnh báo an toàn không nằm trong phần thu gọn");
+  assert.ok(tips.querySelector("details:not([open])"), "lời khuyên khác đóng sẵn");
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();
@@ -785,7 +816,7 @@ test("kế hoạch tập: theo nhóm tuổi, ghi 1 chạm buổi hôm nay, cộn
   assert.ok(ex.met > 0 && ex.min > 0);
   assert.match($("pl-days").textContent, /Đã tập ✓/);
   const expected = w.eval("activeMinutes(S.exercise)");
-  assert.match($("pl-head").textContent, new RegExp("Tuần này: " + expected + " "));
+  assert.match($("pl-head").textContent, new RegExp("^" + expected + " / \\d+ phút tuần này"));
 });
 
 test("migrate v4 → v5: thêm lịch sử cân nặng và mục tiêu trống", async () => {

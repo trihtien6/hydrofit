@@ -102,7 +102,25 @@ button,input,select{font-family:inherit}
 .app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:18px 16px 0}
 /* ---- header ---- */
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:4px 2px}
-.head h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.head{position:relative}
+.head h1{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
+.head h1.swap{animation:titleIn .45s cubic-bezier(.32,.72,0,1) both}
+@keyframes titleIn{from{opacity:0;filter:blur(8px);transform:translateY(6px) scale(.97)}to{opacity:1;filter:none;transform:none}}
+button.avatar{border:none;color:#fff;cursor:pointer;font-family:inherit;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+button.avatar:active{transform:scale(.9);transition-duration:.08s}
+/* menu nhanh: kính phồng ra từ ảnh đại diện, các mục trượt vào lần lượt */
+.head .qmenu{position:absolute;right:2px;top:56px;z-index:25;min-width:210px;padding:8px;border-radius:20px;transform-origin:calc(100% - 22px) -10px;
+  display:flex;flex-direction:column;gap:4px;animation:qOpen .42s cubic-bezier(.34,1.45,.64,1) both}
+.qmenu.closing{animation:qClose .2s ease forwards;pointer-events:none}
+.qmenu button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:none;background:transparent;color:var(--text);
+  font-size:15px;cursor:pointer;text-align:left;font-family:inherit;animation:qItem .4s cubic-bezier(.32,.72,0,1) both}
+.qmenu button:nth-child(2){animation-delay:.04s}.qmenu button:nth-child(3){animation-delay:.08s}
+.qmenu button:active{background:var(--glass-2)}
+.qmenu button span{font-size:18px;width:22px;text-align:center}
+@keyframes qOpen{from{opacity:0;transform:scale(.3);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes qClose{to{opacity:0;transform:scale(.6);filter:blur(4px)}}
+@keyframes qItem{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+html[data-theme="dark"] .qmenu{background:rgba(15,28,50,.96)}
 .head .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 .avatar{
   width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
@@ -239,7 +257,9 @@ html[data-theme="dark"] .fcats button.sel{color:#0a1628}
   border-radius:16px;border:none;background:transparent;color:var(--muted);cursor:pointer;
   font-size:10.5px;font-weight:700;transition:background .2s,color .2s;
 }
-.tab .ti{font-size:19px;line-height:1}
+.tab .ti{font-size:22px;line-height:1}
+.tab .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tab{padding:13px 4px!important}
 .tab.on{background:rgba(56,189,248,.18);color:#7dd3fc}
 .view{display:none;animation:fade .3s ease}
 .view.on{display:block}
@@ -292,7 +312,7 @@ html[data-theme="light"] .tabbar.liquid .tab.on{background:transparent}
 .view.on>*:nth-child(2){animation-delay:.04s}.view.on>*:nth-child(3){animation-delay:.08s}
 .view.on>*:nth-child(4){animation-delay:.12s}.view.on>*:nth-child(5){animation-delay:.16s}
 .view.on>*:nth-child(n+6){animation-delay:.2s}
-@keyframes glassRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes glassRise{from{opacity:0;filter:blur(6px);transform:translateY(12px) scale(.985)}to{opacity:1;filter:none;transform:none}}
 /* bấm nút: giọt nước loang + nảy lại */
 .btn,.qbtn,.chip,.fcats button,.tab,.seg button,.opt,.row .del{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .btn,.qbtn,.chip{transition:transform .45s cubic-bezier(.34,1.56,.64,1), background .2s}
@@ -424,6 +444,12 @@ textarea.ta:focus{border-color:rgba(251,146,60,.6);background:rgba(251,146,60,.0
 .tips li{font-size:13px;line-height:1.5;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
 .tips li.warn{background:rgba(251,191,36,.1)}
 .tips li.good{background:rgba(52,211,153,.1)}
+.tips li.more{padding:0;background:none}
+.tips li.more summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);padding:8px 4px;list-style:none}
+.tips li.more summary::-webkit-details-marker{display:none}
+.tips li.more summary::after{content:" ›";display:inline-block;transition:transform .25s}
+.tips li.more details[open] summary::after{transform:rotate(90deg)}
+.tips li.more details[open] .tips{animation:glassRise .35s cubic-bezier(.32,.72,0,1) both}
 /* ---- switch ---- */
 .swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .swrow span{font-size:14px;font-weight:700}
@@ -574,10 +600,15 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
 <div class="app">
   <header class="head">
     <div>
-      <h1 id="greet">Xin chào</h1>
-      <div class="sub" id="today"></div>
+      <h1 id="ptitle">Hôm nay</h1>
+      <div class="sub"><span id="greet">Xin chào</span> · <span id="today"></span></div>
     </div>
-    <div class="avatar" id="ava" aria-hidden="true">H</div>
+    <button type="button" class="avatar" id="ava" aria-label="Menu nhanh" aria-haspopup="menu" aria-expanded="false" aria-controls="qmenu">H</button>
+    <div class="qmenu glass" id="qmenu" role="menu" aria-label="Menu nhanh" hidden>
+      <button type="button" role="menuitem" data-q="theme"><span aria-hidden="true">🌓</span><b id="q-theme">Giao diện tối</b></button>
+      <button type="button" role="menuitem" data-q="backup"><span aria-hidden="true">💾</span><b>Xuất sao lưu</b></button>
+      <button type="button" role="menuitem" data-q="set"><span aria-hidden="true">⚙</span><b>Cài đặt</b></button>
+    </div>
   </header>
 
   <!-- DASHBOARD -->
@@ -607,7 +638,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
     <div class="net glass">
       <div>
         <div class="big" id="net-val">0 <small>kcal</small></div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">Calo ròng hôm nay (nạp − đốt)</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">Calo ròng (nạp − đốt)</div>
       </div>
       <div class="meta">
         TDEE: <b id="tdee">0</b><br>
@@ -621,12 +652,13 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
       <div class="hint" id="hist-note"></div>
     </div>
 
-    <div class="sect"><span class="dot" style="background:var(--water)"></span>Nhắc nhở</div>
-    <div class="glass" style="padding:16px 18px">
-      <div class="statline"><span>Mục tiêu nước</span><b id="wg">0 ml</b></div>
-      <div class="statline"><span>Đã uống</span><b id="wd">0 ml</b></div>
-      <div class="statline"><span>Còn thiếu</span><b id="wr">0 ml</b></div>
-      <div class="hint" id="advice">Uống đủ nước giúp trao đổi chất và giảm mệt mỏi.</div>
+    <div class="glass" style="padding:14px">
+      <div class="kpis" style="margin:0">
+        <div class="kpi"><b id="wg">0 ml</b><span>Mục tiêu</span></div>
+        <div class="kpi"><b id="wd">0 ml</b><span>Đã uống</span></div>
+        <div class="kpi"><b id="wr">0 ml</b><span>Còn thiếu</span></div>
+      </div>
+      <div class="hint" id="advice"></div>
     </div>
     <div class="credit">Làm bởi <a id="cr-author" href="#set" data-goto="set">Trịnh Tiến</a> · <a id="cr-repo" href="https://github.com/trihtien6/hydrofit" target="_blank" rel="noopener">Mã nguồn</a></div>
   </section>
@@ -659,7 +691,6 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         <input type="number" id="w-ml" min="10" max="3000" step="10" placeholder="Số ml khác…" inputmode="numeric">
         <button type="submit">Thêm</button>
       </form>
-      <div class="hint">Nhấn để thêm nhanh (ml)</div>
     </div>
     <div class="sect"><span class="dot" style="background:var(--water)"></span>Đã uống hôm nay</div>
     <div class="list" id="water-list"></div>
@@ -683,7 +714,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         </div>
         <div class="two" id="g-detail">
           <div class="field"><label for="g-target">Cân nặng mục tiêu (kg)</label><input type="number" id="g-target" min="20" max="300" step="0.5" inputmode="decimal"></div>
-          <div class="field"><label for="g-rate">Tốc độ/tuần (nên 0,5)</label><select id="g-rate"></select></div>
+          <div class="field"><label for="g-rate">Tốc độ/tuần</label><select id="g-rate"></select></div>
         </div>
         <button class="btn" id="g-save">Lập lộ trình</button>
       </div>
@@ -719,7 +750,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
   <section class="view" id="v-food" aria-label="Calo">
     <div class="glass" style="padding:18px;margin-bottom:16px">
       <div class="field" style="margin-bottom:10px">
-        <label for="ft-text">Hôm nay bạn đã ăn gì? Gõ tự nhiên, mỗi món cách nhau bằng dấu phẩy</label>
+        <label for="ft-text">Bạn đã ăn gì?</label>
         <textarea class="ta" id="ft-text" placeholder="Ví dụ: 2 bát cơm, 1 quả trứng rán, 2 lạng thịt bò, rau luộc, 1 ly trà sữa"></textarea>
       </div>
       <button class="btn" id="ft-parse" style="background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 8px 24px rgba(234,88,12,.35)">Phân tích</button>
@@ -729,7 +760,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
 
     <div class="glass" style="padding:18px">
       <div class="field">
-        <label for="food-search">Hoặc chọn từ danh sách</label>
+        <label class="sr" for="food-search">Tìm món trong danh sách</label>
         <input class="search" type="search" id="food-search" placeholder="Tìm món (gõ không dấu cũng được)…" autocomplete="off">
         <div class="fcats" id="food-cats" role="tablist" aria-label="Nhóm món"></div>
         <div class="chips" id="food-chips"></div>
@@ -773,7 +804,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
         <button type="button" data-text="large" style="font-size:16px">Lớn</button>
       </div>
       <div class="swrow" style="margin-top:14px"><span>Hiệu ứng chuyển động</span><label class="sw"><input type="checkbox" id="ui-motion" aria-label="Hiệu ứng chuyển động"><i></i></label></div>
-      <div class="hint" style="text-align:left;margin-top:4px">Tắt nếu máy bị giật hoặc bạn thấy chóng mặt. Máy đã bật “Giảm chuyển động” thì hiệu ứng luôn tắt.</div>
+      <div class="hint" style="text-align:left;margin-top:4px">Tắt nếu máy bị giật.</div>
     </div>
 
     <div class="glass" style="padding:18px;margin-bottom:16px">
@@ -826,7 +857,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
       <button class="btn ghost" id="r-alarm" hidden style="margin-bottom:10px">⏰ Đặt lại báo thức trên điện thoại</button>
       <button class="btn ghost" id="r-alarm-show" hidden>Mở danh sách báo thức của máy</button>
       <button class="btn ghost" id="r-ics">Thêm lịch nhắc vào Lịch điện thoại (.ics)</button>
-      <div class="hint" id="r-info">Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch.</div>
+      <div class="hint" id="r-info"></div>
     </div>
 
     <details class="fold" id="fold-data">
@@ -884,11 +915,11 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
 
 <nav class="tabbar" aria-label="Điều hướng">
   <span class="tab-pill" aria-hidden="true"><i></i></span>
-  <button class="tab on" data-v="home" aria-current="page"><span class="ti" aria-hidden="true">◎</span>Tổng quan</button>
-  <button class="tab" data-v="water"><span class="ti" aria-hidden="true">💧</span>Nước</button>
-  <button class="tab" data-v="ex"><span class="ti" aria-hidden="true">🏃</span>Kế hoạch</button>
-  <button class="tab" data-v="food"><span class="ti" aria-hidden="true">🍚</span>Calo</button>
-  <button class="tab" data-v="set"><span class="ti" aria-hidden="true">⚙</span>Cài đặt</button>
+  <button class="tab on" data-v="home" aria-current="page"><span class="ti" aria-hidden="true">◎</span><span class="tl">Tổng quan</span></button>
+  <button class="tab" data-v="water"><span class="ti" aria-hidden="true">💧</span><span class="tl">Nước</span></button>
+  <button class="tab" data-v="ex"><span class="ti" aria-hidden="true">🏃</span><span class="tl">Kế hoạch</span></button>
+  <button class="tab" data-v="food"><span class="ti" aria-hidden="true">🍚</span><span class="tl">Calo</span></button>
+  <button class="tab" data-v="set"><span class="ti" aria-hidden="true">⚙</span><span class="tl">Cài đặt</span></button>
 </nav>
 
 <div class="onb" id="onb" role="dialog" aria-modal="true" aria-labelledby="onb-title">
@@ -896,7 +927,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
     <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
     <div class="step on" data-step="0">
       <h2 id="onb-title">Chào mừng đến HydroFit 💧</h2>
-      <p class="lead">Trả lời 3 câu ngắn để app tính đúng lượng nước và calo cho riêng bạn. Dữ liệu chỉ nằm trên máy này.</p>
+      <p class="lead">3 câu ngắn để tính nước và calo cho bạn. Dữ liệu chỉ ở trên máy này.</p>
       <div class="field"><label for="o-name">Bạn tên gì? (không bắt buộc)</label><input type="text" id="o-name" maxlength="30" placeholder="Tên của bạn"></div>
       <div class="two">
         <div class="field"><label for="o-age">Tuổi</label><input type="number" id="o-age" min="10" max="100" inputmode="numeric" placeholder="25"></div>
@@ -955,7 +986,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.6.3"
+  version: "3.7.0"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1444,7 +1475,7 @@ function renderAll(){
   $("ava").textContent = (p.name ? Array.from(p.name)[0] : "H").toUpperCase();
   const d = new Date();
   const days = ["CN","T2","T3","T4","T5","T6","T7"];
-  $("today").textContent = days[d.getDay()]+", "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+  $("today").textContent = days[d.getDay()]+", "+d.getDate()+"/"+(d.getMonth()+1);
 }
 
 function commit(msg, undo){ save(); renderAll(); if(msg) toast(msg, undo); }
@@ -1576,6 +1607,8 @@ function showView(v){
   });
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   try{ history.replaceState(null, "", "#" + v); }catch(e){}
+  const t = $("ptitle"), name = {home:"Hôm nay", water:"Nước", ex:"Tập luyện", food:"Calo", set:"Cài đặt"}[v];
+  if(t && t.textContent !== name){ t.textContent = name; t.classList.remove("swap"); void t.offsetWidth; t.classList.add("swap"); }
   placeTabPill(true);
 }
 let tabDragEnd = 0;
@@ -1680,6 +1713,35 @@ document.addEventListener("pointerdown", e => {
   bar.addEventListener("pointercancel", () => stop(false));
   bar.addEventListener("contextmenu", e => e.preventDefault());
 })();
+/* Menu nhanh ở ảnh đại diện */
+function closeQmenu(){
+  const m = $("qmenu");
+  if(m.hidden) return;
+  $("ava").setAttribute("aria-expanded", "false");
+  if(reduceMotion()){ m.hidden = true; return; }
+  m.classList.add("closing");
+  setTimeout(() => { m.hidden = true; m.classList.remove("closing"); }, 200);
+}
+$("ava").addEventListener("click", e => {
+  e.stopPropagation();
+  const m = $("qmenu");
+  if(!m.hidden){ closeQmenu(); return; }
+  m.classList.remove("closing"); m.hidden = false;
+  $("ava").setAttribute("aria-expanded", "true");
+  const first = m.querySelector("button"); if(first) first.focus();
+});
+$("qmenu").addEventListener("click", e => {
+  const b = e.target.closest("button[data-q]");
+  if(!b) return;
+  closeQmenu();
+  if(b.dataset.q === "theme"){
+    S.ui.theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyUI(); commit();
+  } else if(b.dataset.q === "backup") $("d-export").click();
+  else { showView("set"); window.scrollTo({top:0, behavior:"smooth"}); }
+});
+document.addEventListener("click", e => { if(!e.target.closest("#qmenu")) closeQmenu(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("qmenu").hidden){ closeQmenu(); $("ava").focus(); } });
 function sloshCup(){
   const c = document.querySelector(".glasswater");
   if(!c || reduceMotion()) return;
@@ -2147,8 +2209,8 @@ function renderReminder(){
   if(android) perm = "";
   $("r-alarm").hidden = !android; $("r-alarm-show").hidden = !android; $("r-ics").hidden = android;
   $("r-info").textContent = (android
-    ? "Bật nhắc nhở → app HydroFit tự đặt " + reminderTimes().length + " báo thức lặp lại hằng ngày trong ứng dụng Đồng hồ (kêu cả khi đã đóng app) rồi mở danh sách báo thức. Đổi giờ thì xoá các báo thức “HydroFit” cũ trong Đồng hồ, rồi bấm “Đặt lại báo thức”."
-    : "Thông báo hiện khi app đang mở hoặc chạy nền. Muốn được nhắc cả khi đã đóng app, hãy thêm lịch nhắc vào ứng dụng Lịch.") + perm;
+    ? "Bật là tự đặt " + reminderTimes().length + " báo thức hằng ngày trong Đồng hồ. Đổi giờ: xoá báo thức “HydroFit” cũ rồi bấm “Đặt lại”."
+    : "Thông báo chỉ hiện khi app đang mở. Muốn nhắc cả khi đóng app: thêm vào Lịch (.ics).") + perm;
 }
 /* Báo thức Android: trang web mở intent:// tới AlarmActivity của app HydroFit (android/).
    Máy chưa có app hoặc app bản cũ → Chrome mở trang tải app (browser_fallback_url). */
@@ -2275,6 +2337,7 @@ function applyUI(){
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   document.documentElement.setAttribute("data-text", u.text === "large" ? "large" : "normal");
   document.documentElement.setAttribute("data-motion", u.motion === "off" ? "off" : "on");
+  if($("q-theme")) $("q-theme").textContent = dark ? "Giao diện sáng" : "Giao diện tối";
   if($("ui-motion")) $("ui-motion").checked = u.motion !== "off";
   const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content", dark ? "#0a1628" : "#e7f3ff");
   document.querySelectorAll("#ui-theme button").forEach(b => { const on = b.dataset.theme === u.theme; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
@@ -2424,9 +2487,9 @@ function renderGoal(errMsg){
   const lastW = S.weights.length ? S.weights[S.weights.length - 1] : null;
   $("bmi-info").innerHTML = isMinor()
     ? 'Bạn dưới 18 tuổi: BMI của trẻ em và thanh thiếu niên phải so theo biểu đồ tăng trưởng, app không đánh giá.'
-    : 'BMI <b>' + b.toFixed(1).replace(".", ",") + '</b> · <b class="' + lab[1] + '">' + lab[0] + '</b> (ngưỡng cho người châu Á 18,5–22,9)'
-      + '<br>Khoảng cân nặng tham khảo với chiều cao ' + p.height + ' cm: <b>' + String(kgAtBmi(18.5)).replace(".", ",") + '–' + String(kgAtBmi(22.9)).replace(".", ",") + ' kg</b>'
-      + (lastW ? '<br>Lần cân gần nhất: ' + esc(agoText(lastW.ts)) : '') + (p.age >= 65 ? '<br>Từ 65 tuổi, BMI kém chính xác hơn — nên hỏi bác sĩ về cân nặng phù hợp.' : '');
+    : 'BMI <b>' + b.toFixed(1).replace(".", ",") + '</b> · <b class="' + lab[1] + '">' + lab[0] + '</b> (chuẩn châu Á)'
+      + '<br>Nên trong khoảng <b>' + String(kgAtBmi(18.5)).replace(".", ",") + '–' + String(kgAtBmi(22.9)).replace(".", ",") + ' kg</b>'
+      + (lastW ? ' · cân ' + esc(agoText(lastW.ts)) : '') + (p.age >= 65 ? '<br>Từ 65 tuổi, BMI kém chính xác hơn — nên hỏi bác sĩ về cân nặng phù hợp.' : '');
   $("goal-form").hidden = isMinor();
   const out = $("goal-out");
   if(isMinor()){ out.innerHTML = '<div class="note info">' + esc(goalCheck("lose", 0)) + '</div>'; return; }
@@ -2487,8 +2550,7 @@ function renderPlan(){
   const ws = weekStart(), week = S.exercise.filter(x => x.ts >= ws);
   const target = grp === "teen" ? 420 : 150;
   const got = activeMinutes(week);
-  $("pl-head").innerHTML = 'Tuần này: <b>' + got + '</b> / ' + target + ' phút vận động (quy đổi cường độ vừa) · nhóm <b>'
-    + ({beginner:"người mới bắt đầu", active:"đã quen vận động", senior:"từ 65 tuổi", teen:"5–17 tuổi"})[grp] + '</b>';
+  $("pl-head").innerHTML = '<b>' + got + '</b> / ' + target + ' phút tuần này · ' + ({beginner:"người mới", active:"đã quen tập", senior:"từ 65 tuổi", teen:"5–17 tuổi"})[grp];
   $("pl-bar").style.width = Math.min(100, got / target * 100).toFixed(0) + "%";
   const order = plan.slice().sort((a, b) => ((a[0] + 6) % 7) - ((b[0] + 6) % 7));
   const todayLogs = today_(S.exercise);
@@ -2497,7 +2559,7 @@ function renderPlan(){
     const done = isToday && todayLogs.some(x => x.name === d[1]);
     const inten = a.met >= 6 ? "mạnh" : a.met >= 3 ? "vừa" : "nhẹ";
     return '<div class="pday' + (isToday ? " today" : "") + '"><div class="d">' + DOW[d[0]] + '</div>'
-      + '<div class="w"><b>' + esc(d[1]) + ' · ' + d[2] + ' phút</b><span>Cường độ ' + inten + ' · ≈' + fmtNum(kcalBurn(a.met, d[2])) + ' kcal' + (d[3] ? ' · ' + esc(d[3]) : '') + '</span></div>'
+      + '<div class="w"><b>' + esc(d[1]) + ' · ' + d[2] + ' phút</b><span>' + inten[0].toUpperCase() + inten.slice(1) + ' · ≈' + fmtNum(kcalBurn(a.met, d[2])) + ' kcal</span></div>'
       + (isToday ? '<button type="button" data-plan="' + ACT_IDX(d[1]) + '" data-min="' + d[2] + '" class="' + (done ? "done" : "") + '">' + (done ? "Đã tập ✓" : "Ghi") + '</button>' : '<span></span>')
       + '</div>';
   }).join("");
@@ -2505,7 +2567,11 @@ function renderPlan(){
   tips.push(["", PLAN_TIPS[grp === "teen" ? "teen" : grp === "senior" ? "senior" : "adult"]]);
   if(goalActive() && S.goal.type === "lose") tips.push(["good", PLAN_TIPS.lose]);
   PLAN_TIPS.common.forEach(t => tips.push(["", t]));
-  $("pl-tips").innerHTML = tips.map(t => '<li class="' + t[0] + '">' + esc(t[1]) + '</li>').join("");
+  // cảnh báo dừng tập luôn hiện (docs/HEALTH.md); lời khuyên khác gói trong "Lời khuyên"
+  const safe = tips.filter(t => /Dừng tập/.test(t[1])), rest = tips.filter(t => !/Dừng tập/.test(t[1]));
+  $("pl-tips").innerHTML = safe.map(t => '<li class="warn">' + esc(t[1]) + '</li>').join("")
+    + '<li class="more"><details><summary>Lời khuyên (' + rest.length + ')</summary><ul class="tips">'
+    + rest.map(t => '<li class="' + t[0] + '">' + esc(t[1]) + '</li>').join("") + '</ul></details></li>';
 }
 const today_ = arr => today(arr);
 $("pl-days").addEventListener("click", e => {
