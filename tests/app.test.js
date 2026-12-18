@@ -442,6 +442,44 @@ test("gọn: cảnh báo dừng tập luôn hiện, lời khuyên khác gói l�
   assert.ok(tips.querySelector("details:not([open])"), "lời khuyên khác đóng sẵn");
 });
 
+test("cốc nước: bấm là phóng to toàn màn hình, thêm nước ngay trong đó, thu nhỏ trả cốc về chỗ cũ", async () => {
+  const { w, $, state, ready } = boot();
+  await ready();
+  w.showView("water");
+  const cup = $("cup");
+  const home = cup.parentNode;
+  cup.click();
+  assert.strictEqual($("cupfs").hidden, false);
+  assert.strictEqual(cup.parentNode.id, "cupfs-slot", "chính cái cốc được đưa ra màn lớn");
+  assert.ok(home.querySelector(".cup-ph"), "để chỗ trống giữ bố cục");
+  const n = state().water.length;
+  w.document.querySelector('#cupfs [data-fs-ml="250"]').click();
+  assert.strictEqual(state().water.length, n + 1);
+  assert.match($("cupfs-note").textContent, /Còn thiếu|Đã đủ/);
+  w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
+  assert.strictEqual($("cupfs").hidden, true);
+  assert.strictEqual(cup.parentNode, home, "cốc về đúng chỗ cũ");
+  assert.ok(!home.querySelector(".cup-ph"));
+  assert.strictEqual(cup.getAttribute("role"), "button");
+});
+
+test("vuốt ngang: sang tab bên cạnh, không vuốt từ ô nhập hay hàng cuộn ngang", async () => {
+  const { w, $, ready } = boot();
+  await ready();
+  w.showView("water");
+  const app = w.document.querySelector(".app");
+  const ev = (type, x, y, target) => { const e = new (w.PointerEvent || w.MouseEvent)(type, { bubbles: true, clientX: x, clientY: y }); Object.defineProperty(e, "pointerType", { value: "touch" }); Object.defineProperty(e, "isPrimary", { value: true }); (target || app).dispatchEvent(e); };
+  const box = w.document.querySelector(".waterbox");
+  ev("pointerdown", 300, 400, box); ev("pointerup", 150, 410, box);
+  assert.ok($("v-ex").classList.contains("on"), "vuốt sang trái → tab tiếp theo");
+  ev("pointerdown", 100, 400, $("v-ex")); ev("pointerup", 260, 405, $("v-ex"));
+  assert.ok($("v-water").classList.contains("on"), "vuốt sang phải → tab trước");
+  ev("pointerdown", 300, 400, $("w-ml")); ev("pointerup", 100, 400, $("w-ml"));
+  assert.ok($("v-water").classList.contains("on"), "vuốt trong ô nhập không đổi tab");
+  ev("pointerdown", 300, 400, box); ev("pointerup", 200, 600, box);
+  assert.ok($("v-water").classList.contains("on"), "vuốt chéo/dọc không đổi tab");
+});
+
 test("báo thức Android: không đặt quá 30 báo thức; máy không phải Android vẫn dùng .ics", async () => {
   const a = boot({}, { ua: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile" });
   await a.ready();

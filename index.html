@@ -396,10 +396,39 @@ html .sw input:checked+i{background:linear-gradient(135deg,#38bdf8,#0284c7);box-
 /* người dùng tắt hiệu ứng trong Cài đặt */
 html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
 html[data-motion="off"] .drop,html[data-motion="off"] .bubble,html[data-motion="off"] .burst{display:none}
+/* ---- cốc nước toàn màn hình (thẻ nhỏ "mở ra" thành màn lớn) ---- */
+.glasswater[role="button"]{cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.glasswater[role="button"]:focus-visible{outline:3px solid #7dd3fc;outline-offset:4px}
+.cup-ph{width:170px;height:230px;margin:0 auto 16px}
+body.noscroll{overflow:hidden}
+.cupfs{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(28px + var(--safe-b));
+  background:rgba(6,14,28,.62);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);
+  animation:veilIn .3s ease both;touch-action:none}
+html[data-theme="light"] .cupfs{background:rgba(231,243,255,.78)}
+.cupfs.out{animation:veilOut .4s ease forwards}
+.cupfs-slot{position:relative}
+.cupfs .glasswater{width:min(64vw,260px);height:min(86vw,350px);margin:0;cursor:default;border-radius:40px 40px 68px 68px}
+.cupfs .glasswater .pct b{font-size:56px;letter-spacing:-2px}
+.cupfs .glasswater .pct span{font-size:15px}
+.cupfs .glasswater .wave{height:24px}.cupfs .glasswater .waves{top:-18px;height:24px}
+.cupfs-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:56px;height:36px;border-radius:18px;
+  border:1px solid var(--gborder);background:var(--glass-2);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+.cupfs-note{font-size:17px;font-weight:700;text-align:center;min-height:24px}
+.cupfs-add{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,400px)}
+.cupfs-add .qbtn{padding:16px 4px;font-size:15px}
+.cupfs:not(.out) .cupfs-x,.cupfs:not(.out) .cupfs-note,.cupfs:not(.out) .cupfs-add{animation:glassRise .45s cubic-bezier(.32,.72,0,1) .14s both}
+.cupfs.out .cupfs-x,.cupfs.out .cupfs-note,.cupfs.out .cupfs-add{animation:glassOut .2s ease forwards}
+/* vuốt ngang đổi tab: nội dung trượt vào từ phía vuốt */
+.app{touch-action:pan-y pinch-zoom}
+html[data-swipe="next"] .view.on>*{animation:slideNext .4s cubic-bezier(.32,.72,0,1) both}
+html[data-swipe="prev"] .view.on>*{animation:slidePrev .4s cubic-bezier(.32,.72,0,1) both}
+@keyframes slideNext{from{opacity:0;filter:blur(6px);transform:translateX(44px)}to{opacity:1;filter:none;transform:none}}
+@keyframes slidePrev{from{opacity:0;filter:blur(6px);transform:translateX(-44px)}to{opacity:1;filter:none;transform:none}}
 /* ---- toast ---- */
 .toast{
   /* Thanh thông báo: nền đặc (không trong suốt) để không lẫn với nội dung phía sau, chữ to và trắng */
-  position:fixed;left:50%;bottom:calc(104px + var(--safe-b));transform:translate(-50%,16px);z-index:30;
+  position:fixed;left:50%;bottom:calc(104px + var(--safe-b));transform:translate(-50%,16px);z-index:46;
   display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;border-radius:16px;
   background:#0f1d33;color:#fff;border:1px solid rgba(255,255,255,.18);
   font-size:15.5px;line-height:1.4;font-weight:700;letter-spacing:.1px;
@@ -666,7 +695,7 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
   <!-- WATER -->
   <section class="view" id="v-water" aria-label="Nước">
     <div class="waterbox glass">
-      <div class="glasswater" role="img" aria-labelledby="wml">
+      <div class="glasswater" id="cup" role="button" tabindex="0" aria-label="Phóng to cốc nước" aria-describedby="wml">
         <div class="water-fill" id="wfill" style="height:0%">
           <div class="waves" aria-hidden="true">
             <svg class="wave back" viewBox="0 0 200 18" preserveAspectRatio="none">
@@ -970,6 +999,18 @@ html[data-text="large"] .tab{font-size:9.5px;padding:8px 2px}
   </div>
 </div>
 
+<div class="cupfs" id="cupfs" role="dialog" aria-modal="true" aria-label="Cốc nước hôm nay" hidden>
+  <button type="button" class="cupfs-x" id="cupfs-x" aria-label="Thu nhỏ cốc nước"><span aria-hidden="true">⌄</span></button>
+  <div class="cupfs-slot" id="cupfs-slot"></div>
+  <div class="cupfs-note" id="cupfs-note"></div>
+  <div class="cupfs-add">
+    <button type="button" class="qbtn" data-fs-ml="150" aria-label="Thêm 150 ml">+150</button>
+    <button type="button" class="qbtn" data-fs-ml="250" aria-label="Thêm 250 ml">+250</button>
+    <button type="button" class="qbtn" data-fs-ml="350" aria-label="Thêm 350 ml">+350</button>
+    <button type="button" class="qbtn" data-fs-ml="500" aria-label="Thêm 500 ml">+500</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite">
   <span id="toast-msg"></span><button id="toast-undo" hidden>Hoàn tác</button>
 </div>
@@ -986,7 +1027,7 @@ const CONFIG = {
   author: { name: "Trịnh Tiến", github: "trihtien6", repo: "hydrofit" },
   // App Android (thư mục android/): tên gói và nơi tải bản mới (dùng khi máy chưa có app / app cũ)
   android: { pkg: "io.github.trihtien6.hydrofit", download: "https://github.com/trihtien6/hydrofit/releases/latest" },
-  version: "3.7.0"
+  version: "3.8.0"
 };
 /* ================================================================================ */
 const KEY = "hydrofit_v2";
@@ -1427,6 +1468,7 @@ function renderWater(){
   $("wfill").parentNode.classList.toggle("over", pct >= 0.42);
   countTo($("wpct"), Math.round(wd / (wg || 1) * 100), "%");
   $("wml").textContent = fmtNum(wd) + " / " + fmtNum(wg) + " ml";
+  $("cupfs-note").textContent = wd >= wg ? "Đã đủ nước hôm nay 🎉" : "Còn thiếu " + fmtNum(wg - wd) + " ml";
   renderList($("water-list"), today(S.water), "Chưa uống nước hôm nay", x =>
     '<div class="row">'
     + '<div class="ic" style="background:rgba(56,189,248,.18)">💧</div>'
@@ -1742,8 +1784,103 @@ $("qmenu").addEventListener("click", e => {
 });
 document.addEventListener("click", e => { if(!e.target.closest("#qmenu")) closeQmenu(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("qmenu").hidden){ closeQmenu(); $("ava").focus(); } });
+/* Cốc nước toàn màn hình: chính cái cốc được "nhấc" ra rồi phóng to (không tạo bản sao) */
+let cupPh = null;
+function cupFlip(cup, from, to, opts){
+  if(reduceMotion() || !cup.animate) return null;
+  const t = (a, b) => "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + (a.width / b.width) + "," + (a.height / b.height) + ")";
+  return cup.animate(opts.reverse
+      ? [{transform:"none", transformOrigin:"0 0"}, {transform:t(to, from), transformOrigin:"0 0"}]
+      : [{transform:t(from, to), transformOrigin:"0 0"}, {transform:"none", transformOrigin:"0 0"}],
+    {duration: opts.ms, easing:"cubic-bezier(.32,.72,0,1)", fill: opts.reverse ? "forwards" : "none"});
+}
+function openCup(){
+  const fs = $("cupfs"), cup = $("cup");
+  if(!fs.hidden) return;
+  closeQmenu();
+  const r0 = cup.getBoundingClientRect();
+  cupPh = document.createElement("div"); cupPh.className = "cup-ph"; cupPh.setAttribute("aria-hidden", "true");
+  cup.parentNode.insertBefore(cupPh, cup);
+  fs.classList.remove("out"); fs.hidden = false;
+  $("cupfs-slot").appendChild(cup);
+  cup.setAttribute("aria-label", "Cốc nước"); cup.removeAttribute("tabindex"); cup.setAttribute("role", "img");
+  document.body.classList.add("noscroll");
+  cupFlip(cup, r0, cup.getBoundingClientRect(), {ms:560});
+  $("cupfs-x").focus();
+}
+function closeCup(){
+  const fs = $("cupfs"), cup = $("cup");
+  if(fs.hidden || fs.classList.contains("out")) return;
+  const done = () => {
+    if(cupPh){ cupPh.replaceWith(cup); cupPh = null; }
+    cup.setAttribute("role", "button"); cup.setAttribute("tabindex", "0"); cup.setAttribute("aria-label", "Phóng to cốc nước");
+    fs.hidden = true; fs.classList.remove("out");
+    document.body.classList.remove("noscroll");
+    cup.focus({preventScroll:true});
+  };
+  const a = cupPh && cupFlip(cup, cup.getBoundingClientRect(), cupPh.getBoundingClientRect(), {ms:440, reverse:true});
+  if(!a){ done(); return; }
+  fs.classList.add("out");
+  a.onfinish = () => { done(); a.cancel(); };
+}
+$("cup").addEventListener("click", () => { if($("cupfs").hidden) openCup(); });
+$("cup").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && $("cupfs").hidden){ e.preventDefault(); openCup(); } });
+$("cupfs-x").addEventListener("click", closeCup);
+$("cupfs").addEventListener("click", e => {
+  const b = e.target.closest("[data-fs-ml]");
+  if(b){ addWater(b.dataset.fsMl); return; }
+  if(e.target.id === "cupfs") closeCup();
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("cupfs").hidden) closeCup(); });
+// vuốt xuống để thu nhỏ, như đóng trình phát nhạc
+(function(){
+  let y0 = null, x0 = 0;
+  $("cupfs").addEventListener("pointerdown", e => { if(!e.target.closest("button")){ y0 = e.clientY; x0 = e.clientX; } });
+  $("cupfs").addEventListener("pointerup", e => {
+    if(y0 == null) return;
+    const dy = e.clientY - y0, dx = Math.abs(e.clientX - x0); y0 = null;
+    if(dy > 70 && dx < 80) closeCup();
+  });
+})();
+
+/* Vuốt ngang trên nội dung để sang tab bên cạnh */
+const TAB_ORDER = ["home", "water", "ex", "food", "set"];
+function hScrollable(el){
+  for(; el && el !== document.body; el = el.parentElement){
+    if(el.scrollWidth > el.clientWidth + 2){ const o = getComputedStyle(el).overflowX; if(o === "auto" || o === "scroll") return true; }
+  }
+  return false;
+}
+function swipeTab(dir){
+  const cur = (document.querySelector(".view.on") || {id:"v-home"}).id.slice(2);
+  const i = TAB_ORDER.indexOf(cur) + dir;
+  if(i < 0 || i >= TAB_ORDER.length) return false;
+  document.documentElement.setAttribute("data-swipe", dir > 0 ? "next" : "prev");
+  showView(TAB_ORDER[i]);
+  window.scrollTo({top:0});
+  setTimeout(() => document.documentElement.removeAttribute("data-swipe"), 450);
+  return true;
+}
+(function(){
+  let st = null;
+  const app = document.querySelector(".app");
+  app.addEventListener("pointerdown", e => {
+    st = null;
+    if(e.pointerType === "mouse" || !e.isPrimary) return;
+    const t = e.target;
+    if(t.closest("input,textarea,select,.tabbar,.qmenu,[contenteditable]") || hScrollable(t)) return;
+    st = {x:e.clientX, y:e.clientY, t:Date.now()};
+  });
+  app.addEventListener("pointercancel", () => { st = null; });
+  app.addEventListener("pointerup", e => {
+    if(!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t;
+    st = null;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2 && dt < 800) swipeTab(dx < 0 ? 1 : -1);
+  });
+})();
 function sloshCup(){
-  const c = document.querySelector(".glasswater");
+  const c = $("cup");
   if(!c || reduceMotion()) return;
   c.classList.remove("slosh"); void c.offsetWidth; c.classList.add("slosh");
   setTimeout(() => c.classList.remove("slosh"), 950);
