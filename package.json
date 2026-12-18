@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",
-    "jsdom": "^24.1.0"
+    "jsdom": "^31.3.0"
   },
   "author": "Trịnh Tiến (https://github.com/trihtien6)",
   "license": "MIT",
